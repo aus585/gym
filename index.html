@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <title>FITusion - Enhanced Hero</title>
+  <style>
+    /* Variables and Global Reset */
+    :root {
+      --primary-green: #90ee02;
+      --dark-background: #000000;
+      --secondary-dark: #1a1a1a;
+      --text-light: #ffffff;
+      --font-stack: "Arial", sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-stack);
+      background-color: var(--dark-background);
+      color: var(--text-light);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    a {
+      text-decoration: none;
+      color: var(--text-light);
+    }
+
+    .text-green {
+      color: var(--primary-green);
+    }
+
+    .btn {
+      padding: 12px 25px;
+      font-weight: bold;
+      border-radius: 5px;
+      transition: all 0.3s;
+      display: inline-block;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background-color: var(--primary-green);
+      color: var(--dark-background);
+    }
+
+    .btn-outline {
+      border: 2px solid var(--primary-green);
+      background-color: transparent;
+      color: var(--primary-green);
+    }
+
+    /* HEADER / NAVIGATION */
+    :root {
+      --primary-green: #90ee02;
+      --dark-background: #000000;
+      --secondary-dark: #1a1a1a;
+      --text-light: #ffffff;
+      --font-stack: "Arial", sans-serif;
+    }
+
+    .text-green {
+      color: var(--primary-green);
+    }
+
+    .btn {
+      padding: 12px 20px;
+      font-weight: bold;
+      border-radius: 5px;
+      transition: all 0.3s ease;
+      display: inline-block;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background-color: var(--primary-green);
+      color: var(--dark-background);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 10px rgba(144, 238, 2, 0.7),
+        0 5px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    .btn-outline {
+      border: 2px solid var(--primary-green);
+      background-color: transparent;
+      color: var(--primary-green);
+    }
+
+    .btn-outline:hover {
+      transform: translateY(-5px);
+      background-color: rgba(144,
+          238,
+          2,
+          0.1);
+      box-shadow: 0 0 10px rgba(144, 238, 2, 0.7),
+        0 5px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    /* HEADER / NAVIGATION */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 30px 80px;
+      position: absolute;
+      width: 100%;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 35px;
+      font-weight: bold;
+      color: var(--primary-green);
+    }
+
+    .nav-links a {
+      margin-left: 40px;
+      font-size: 18px;
+      font-weight: 500;
+      opacity: 0.8;
+      transition: all 0.3s ease;
+      position: relative;
+      display: inline-block;
+      padding-bottom: 5px;
+    }
+
+    /* NAV LINK HOVER EFFECT: Pop up and Left-to-Right Underline */
+    .nav-links a:hover:not(.btn) {
+      color: var(--primary-green);
+      opacity: 1;
+      transform: translateY(-3px);
+    }
+
+    .nav-links a:not(.btn)::after {
+      content: "";
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: 0;
+      left: 0;
+      background-color: var(--primary-green);
+      transition: width 0.3s ease-out;
+    }
+
+    .nav-links a:hover:not(.btn)::after {
+      width: 100%;
+    }
+
+    /* HERO SECTION */
+    .hero-section {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: url("photos/download.jpeg") center/cover no-repeat;
+      box-shadow: inset 0 0 0 1000px rgba(0, 0, 0, 0.469);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-content {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 2;
+    }
+
+    .hero-heading {
+      font-size: 7vw;
+      color: var(--text-light);
+      margin-bottom: 20px;
+      z-index: 2;
+      /* INCREASED SPREAD/BLUR RADIUS FOR LONG DISTANCE GLOW */
+      text-shadow: 0 0 20px rgba(51, 80, 8, 0.731),
+        0 0 40px rgba(90, 127, 34, 0.687),
+        0 0 80px rgba(93, 94, 92, 0.839),
+        0 0 3px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Side Navigation (PREV/NEXT) */
+    .side-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 30px;
+      font-weight: bold;
+      letter-spacing: normal;
+      opacity: 0.5;
+      color: var(--text-light);
+      cursor: pointer;
+      transition: opacity 0.3s;
+      white-space: pre;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .side-nav:hover {
+      opacity: 1;
+      color: var(--primary-green);
+    }
+
+    .side-nav.prev {
+      left: 30px;
+    }
+
+    .side-nav.next {
+      right: 30px;
+    }
+
+    .hero-stats-container {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .stat-item {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--primary-green);
+      text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.9);
+      pointer-events: auto;
+    }
+
+    .stat-icon {
+      font-size: 30px;
+      margin-bottom: 5px;
+      color: var(--primary-green);
+    }
+
+    .stat-value {
+      font-size: 36px;
+      font-weight: bold;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: var(--text-light);
+      opacity: 0.8;
+      margin-top: 5px;
+    }
+
+    .stat-item:nth-child(1) {
+      top: 35%;
+      left: 25%;
+    }
+
+    .stat-item:nth-child(2) {
+      top: 35%;
+      right: 25%;
+    }
+
+    .stat-item:nth-child(3) {
+      bottom: 25%;
+      left: 25%;
+    }
+
+    .stat-item:nth-child(4) {
+      bottom: 25%;
+      right: 25%;
+    }
+
+    /* LETS START BUTTON HOVER EFFECT */
+    .hero-btn {
+      position: absolute;
+      bottom: 5%;
+      right: 5%;
+      padding: 18px 35px;
+      font-size: 20px;
+      border: none;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      z-index: 3;
+    }
+
+    .hero-btn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 10px rgba(144, 238, 2, 0.7),
+        0 5px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    /* GUIDANCE SECTION */
+    .guidance-section {
+      padding: 50px 50px;
+      text-align: center;
+    }
+
+    .guidance-section h2 {
+      margin-bottom: -10px !important;
+    }
+
+    .guidance-diagram {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      max-width: 1200px;
+      height: 800px;
+      margin: 0 auto;
+      background: radial-gradient(circle at center,
+          rgba(144, 238, 2, 0.05) 0%,
+          transparent 40%);
+    }
+
+    .center-image {
+      width: 300px;
+      height: 300px;
+      background: url("photos/Entdecke, wie RSG Group & ESN_ Fit durch….jpeg") center top/cover no-repeat;
+      border-radius: 50%;
+      align-self: center;
+      border: 2.5px solid var(--primary-green);
+      box-shadow: 0 0 25px rgba(93, 156, 0, 0.7);
+      z-index: 5;
+    }
+
+    .step-box {
+      position: absolute;
+      width: 320px;
+      padding: 30px;
+      background-color: var(--secondary-dark);
+      border-radius: 10px;
+      text-align: left;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+      min-height: 180px;
+      transition: all 0.3s ease;
+      z-index: 4;
+      cursor: pointer;
+    }
+
+    .step-box:hover {
+      transform: scale(1.05) translateY(-8px);
+      background-color: #f0f0f0;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.9), 0 0 25px rgb(153, 255, 1);
+      border: 2px solid var(--primary-black);
+      z-index: 9;
+    }
+
+    .step-box h3 {
+      color: var(--primary-green);
+      margin-bottom: 12px;
+      font-size: 20px;
+      transition: color 0.3s ease;
+    }
+
+    .step-box:hover h3 {
+      color: #8020f7;
+    }
+
+    .step-box p {
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--text-light);
+      transition: color 0.3s ease;
+    }
+
+    .step-box:hover p {
+      color: var(--dark-background);
+    }
+
+    .step-number {
+      position: absolute;
+      bottom: -18px;
+      right: -18px;
+      background-color: var(--dark-background);
+      border: 3px solid var(--primary-green);
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 18px;
+      font-weight: bold;
+      z-index: 6;
+    }
+
+    .step-box:nth-child(2) {
+      top: 70px;
+      left: 50%;
+      margin-left: -50px;
+      transform: translateX(-50%) translateX(350px);
+    }
+
+    .step-box:nth-child(3) {
+      top: 50%;
+      right: 0;
+      transform: translateY(-50%) translateX(-20px);
+    }
+
+    .step-box:nth-child(4) {
+      bottom: 70px;
+      left: 50%;
+      margin-left: 200px;
+      transform: translateX(-50%) translateX(100px);
+    }
+
+    .step-box:nth-child(5) {
+      bottom: 70px;
+      right: 50%;
+      margin-right: 200px;
+      transform: translateX(50%) translateX(-100px);
+    }
+
+    .step-box:nth-child(6) {
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%) translateX(20px);
+    }
+
+    .step-box:nth-child(7) {
+      top: 70px;
+      right: 50%;
+      margin-right: -50px;
+      transform: translateX(50%) translateX(-350px);
+    }
+
+    /* FEATURES SECTION */
+    .features-section {
+      padding: 100px 80px;
+      text-align: center;
+    }
+
+    .features-section>p {
+      margin-bottom: 20px;
+    }
+
+    .features-grid-container {
+      max-width: 1000px;
+      margin: 50px auto;
+      background-color: var(--secondary-dark);
+      border-radius: 10px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+      display: flex;
+      background: linear-gradient(to right,
+          var(--secondary-dark) 0%,
+          var(--secondary-dark) 30%,
+          #0a0a0a 60%,
+          #0a0a0a 100%);
+    }
+
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 40px;
+      padding: 40px;
+      width: 60%;
+      text-align: left;
+      z-index: 1;
+      position: relative;
+    }
+
+    .feature-item h3 {
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      color: var(--text-light);
+    }
+
+    /* 3. SYMBOL INSIDE A CIRCLE */
+    .feature-icon-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      background-color: rgba(144, 238, 2, 0.2);
+      border: 2px solid var(--primary-green);
+      margin-right: 15px;
+      flex-shrink: 0;
+    }
+
+    .feature-icon {
+      color: var(--primary-green);
+      font-size: 18px;
+      text-shadow: 0 0 5px var(--primary-green);
+    }
+
+    .features-grid-image {
+      width: 40%;
+      background: url("photos/_ copy.jpeg") center/cover no-repeat;
+      opacity: 0.8;
+      filter: grayscale(80%);
+      transition: filter 0.5s ease;
+    }
+
+    .features-grid-image:hover {
+      filter: grayscale(0%);
+    }
+
+    .workout-grid {
+      display: flex;
+      gap: 30px;
+      margin: 50px 0;
+      padding: 20px 80px;
+      overflow-x: scroll;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .workout-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+      white-space: normal;
+      border: 2px solid transparent;
+      z-index: 1;
+    }
+
+    .workout-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.7),
+        0 0 25px rgba(144, 238, 2, 0.8);
+      border-color: var(--primary-black);
+      z-index: 5;
+    }
+
+    .workout-card {
+      flex: 0 0 350px;
+      background-color: var(--secondary-dark);
+      padding: 40px;
+      text-align: left;
+      border-radius: 10px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+      white-space: normal;
+      border: 2px solid transparent;
+    }
+
+    .workout-card h3 {
+      font-size: 24px;
+      color: var(--primary-green);
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+    }
+
+    .workout-card h3 i {
+      font-size: 26px;
+      margin-right: 15px;
+    }
+
+    .workout-card p {
+      font-size: 16px;
+      opacity: 1;
+      font-weight: bold;
+      margin-bottom: 0;
+    }
+
+    .workout-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.7),
+        0 0 25px rgba(144, 238, 2, 0.8);
+      border-color: var(--primary-green);
+    }
+
+    /* TESTIMONIALS & CTA */
+    .testimonials-section {
+      padding: -10px 80px 0;
+      text-align: center;
+    }
+
+    .testimonial-subtitle {
+      opacity: 0.7;
+      margin-bottom: 20px;
+    }
+
+    /* CAROUSEL CONTROLS & TESTIMONIALS ADJUSTMENT */
+    .testimonial-carousel {
+      display: flex;
+      max-width: 1200px;
+      margin: 20px auto 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .carousel-content-wrapper {
+      display: flex;
+      transition: transform 0.5s ease-in-out;
+    }
+
+    .testimonial-slide-item {
+      display: flex;
+      flex: 0 0 100%;
+      gap: 20px;
+    }
+
+    .main-testimonial {
+      flex: 1;
+      display: flex;
+      background-color: var(--secondary-dark);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+
+    .testimonial-image {
+      width: 40%;
+      background-size: cover;
+      background-position: center;
+      filter: grayscale(0%);
+      /* optional: color image */
+    }
+
+    .testimonial-content {
+      width: 60%;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: left;
+    }
+
+    .testimonial-quote {
+      font-style: italic;
+      font-size: 16px;
+      margin-bottom: 15px;
+    }
+
+    .carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+      font-size: 30px;
+      cursor: pointer;
+      z-index: 10;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+      padding: 0 10px;
+    }
+
+    .arrow-prev {
+      left: 0;
+    }
+
+    .arrow-next {
+      right: 0;
+    }
+
+
+    .side-testimonial-item {
+      background-color: var(--secondary-dark);
+      padding: 10px;
+      text-align: center;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* CTA Banner */
+    .cta-banner {
+      background-color: var(--primary-green);
+      color: var(--dark-background);
+      text-align: center;
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 30px 50px;
+      border-radius: 15px;
+    }
+
+    .cta-heading {
+      font-size: 2.5vw;
+      margin-bottom: 25px;
+    }
+
+    .cta-banner .btn-cta-link {
+      display: inline-block;
+      padding: 12px 28px;
+      background-color: var(--dark-background);
+      color: var(--primary-green);
+      font-weight: bold;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 30px;
+      transition: background-color 0.3s, color 0.3s, border 0.3s;
+    }
+
+    .cta-banner .btn-cta-link:hover {
+      background-color: var(--primary-green);
+      color: #000;
+      border: 2px solid #000;
+    }
+
+    .footer {
+      padding: 50px 80px;
+      border-top: 1px solid var(--secondary-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-grow: 0;
+      gap: 100px;
+    }
+
+    .footer-socials {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-right: 350px;
+    }
+
+    .footer-socials p {
+      font-size: 18px;
+      margin-bottom: 15px;
+      font-weight: bold;
+      color: var(--primary-green);
+      text-align: center;
+    }
+
+    .social-icons-wrapper {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .social-icons-wrapper {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="header">
+    <div class="logo">FITusion</div>
+    <nav class="nav-links">
+      <a href="#">Home</a>
+      <a href="#">About</a>
+      <a href="#">Features</a>
+      <a href="#">Service</a>
+      <a href="#">Exercise</a>
+      <a href="#" class="btn btn-primary">Contact Us</a>
+      <a href="login.html" class="btn btn-outline">Get Started</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero-section">
+      <div class="hero-content">
+        <h1 class="hero-heading">
+          Sculpt Your Body, <br /><span class="text-green">Elevate Your Spirit</span>
+        </h1>
+      </div>
+
+      <div class="side-nav prev">P<br />R<br />E<br />V</div>
+      <div class="side-nav next">N<br />E<br />X<br />T</div>
+
+      <a href="login.html" class="btn btn-primary hero-btn">Let's Start >>></a>
+    </section>
+
+    <section class="guidance-section">
+      <h2 class="hero-heading" style="font-size: 60px; margin-bottom: 80px">
+        Your Fitness <span class="text-green">Journey Map</span>
+      </h2>
+      <div class="guidance-diagram">
+        <div class="center-image"></div>
+
+        <div class="step-box">
+          <h3>Warm Up</h3>
+          <p>
+            Begin with 5-10 minutes of gentle cardio to warm up and get your
+            blood flowing.
+          </p>
+          <div class="step-number">1</div>
+        </div>
+        <div class="step-box">
+          <h3>Cardio</h3>
+          <p>
+            Perform 20-30 minutes of moderate to vigorous aerobic activity.
+          </p>
+          <div class="step-number">2</div>
+        </div>
+        <div class="step-box">
+          <h3>Strength</h3>
+          <p>
+            Build muscle with structured resistance and bodyweight training
+            routines.
+          </p>
+          <div class="step-number">3</div>
+        </div>
+        <div class="step-box">
+          <h3>Cool Down</h3>
+          <p>
+            Conclude with 5-10 minutes of light activity like walking or
+            gentle stretching.
+          </p>
+          <div class="step-number">4</div>
+        </div>
+        <div class="step-box">
+          <h3>Rest</h3>
+          <p>
+            Get adequate sleep, stay hydrated, and eat a balanced diet for
+            recovery.
+          </p>
+          <div class="step-number">5</div>
+        </div>
+        <div class="step-box">
+          <h3>Progression</h3>
+          <p>
+            Gradually increase the intensity, duration, or resistance of your
+            workouts.
+          </p>
+          <div class="step-number">6</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features-section">
+      <h2 class="hero-heading" style="font-size: 4vw">
+        Inspired to <span class="text-green">Inspire Your Best Self</span>
+      </h2>
+      <p>
+        We're Your Partner in Achieving A Healthier, Stronger, And More
+        Confident You.
+      </p>
+
+      <div class="features-grid-container">
+        <div class="feature-list">
+          <div class="feature-item">
+            <h3><span class="feature-icon-wrapper"><i class="fas fa-utensils feature-icon"></i></span>
+              Nutrition Guidance</h3>
+          </div>
+          <div class="feature-item">
+            <h3><span class="feature-icon-wrapper"><i class="fas fa-user-tie feature-icon"></i></span>
+              Expert Trainers</h3>
+          </div>
+          <div class="feature-item">
+            <h3><span class="feature-icon-wrapper"><i class="fas fa-chart-line feature-icon"></i></span>
+              Progress Tracking</h3>
+          </div>
+          <div class="feature-item">
+            <h3><span class="feature-icon-wrapper"><i class="fas fa-star feature-icon"></i></span> Premium
+              Membership</h3>
+          </div>
+          <div class="feature-item">
+            <h3><span class="feature-icon-wrapper"><i class="fas fa-handshake feature-icon"></i></span>
+              Community Support</h3>
+          </div>
+          <div class="feature-item">
+            <h3><span class="feature-icon-wrapper"><i class="fas fa-rocket feature-icon"></i></span>
+              Next-Level Fitness Spaces</h3>
+          </div>
+        </div>
+        <div class="features-grid-image"></div>
+      </div>
+
+      <h2 class="hero-heading" style="font-size: 3.5vw; margin-top: 100px">
+        Discover <span class="text-green">What Sets Us Apart</span>
+      </h2>
+      <p class="discover-subtitle" style="opacity: 0.7; margin-bottom: 50px">
+        We Deliver A Fitness Experience That's Truly One-Of-A-Kind. Explore
+        How We Help You Achieve Your Goals.
+      </p>
+
+      <div class="workout-grid">
+        <div class="workout-card">
+          <h3><i class="fas fa-running"></i> Cardio Training</h3>
+          <p>
+            Boost endurance and heart health with dynamic, engaging workouts
+            designed to keep you moving, from running to cycling.
+          </p>
+        </div>
+        <div class="workout-card">
+          <h3><i class="fas fa-dumbbell"></i> Strength Build</h3>
+          <p>
+            Develop power and resilience with personalized muscle-building
+            training tailored to all fitness levels, focusing on compound lifts.
+          </p>
+        </div>
+        <div class="workout-card">
+          <h3><i class="fas fa-fire-alt"></i> Fat Loss</h3>
+          <p>
+            Shed unwanted fat with dynamic workouts and proven dieting
+            strategies that deliver lasting results through metabolic conditioning.
+          </p>
+        </div>
+        <div class="workout-card">
+          <h3><i class="fas fa-stopwatch"></i> HIIT Workouts</h3>
+          <p>
+            Maximize calorie burn and minimize time with short, intense
+            High-Intensity Interval Training sessions that shock your system.
+          </p>
+        </div>
+        <div class="workout-card">
+          <h3><i class="fas fa-leaf"></i> Flexibility & Mobility</h3>
+          <p>
+            Improve your range of motion and prevent injuries with structured
+            yoga, stretching, and mobility routines.
+          </p>
+        </div>
+        <div class="workout-card">
+          <h3><i class="fas fa-medal"></i> Athletic Conditioning</h3>
+          <p>
+            Train like a pro with specialized drills focusing on speed, agility,
+            and sport-specific performance enhancement.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="testimonials-section">
+      <h2 class="hero-heading" style="font-size: 3.5vw">
+        Your Success Stories, Our <span class="text-green">Inspiration</span>
+      </h2>
+      <p class="testimonial-subtitle" style="opacity: 0.7">
+        See How Our Customers Have Achieved Their Goals And Let Their Journeys
+        Inspire Yours!
+      </p>
+
+      <div class="testimonial-carousel" id="testimonial-carousel">
+        <i class="fas fa-chevron-left carousel-arrow arrow-prev" id="prev-testimonial"></i>
+        <i class="fas fa-chevron-right carousel-arrow arrow-next" id="next-testimonial"></i>
+
+        <div class="carousel-content-wrapper" id="carousel-content-wrapper">
+
+          <!-- Testimonial 1 -->
+          <div class="testimonial-slide-item">
+            <div class="main-testimonial">
+              <div class="testimonial-image">
+                <img src="photos/_Arnold Schwarzenegger _ Poster by ManiacForces86….jpeg" alt="Arnold Schwarzenegger"
+                  style="width: 100%; height: 100% ">
+              </div>
+              <div class="testimonial-content">
+                <p class="testimonial-quote">
+                  "I love the variety of workouts on Fit Fusion. Whether it's HIIT, Yoga, or Strength training, the
+                  scheduling flexibility and seamless progress tracking tools keep me motivated!"
+                </p>
+                <p><strong class="text-green">- Arnold Schwarzenegger</strong></p>
+                <p>FL, USA</p>
+                <div class="stars">⭐⭐⭐⭐⭐</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Testimonial 2 -->
+          <div class="testimonial-slide-item">
+            <div class="main-testimonial">
+              <div class="testimonial-image">
+                <img src="photos/body proteins list tips fit your physic & mentally strong.jpeg" alt="Ronnie Coleman
+" style="width: 100%; height: 100%; object-fit: cover;">
+              </div>
+              <div class="testimonial-content">
+                <p class="testimonial-quote">
+                  "The personalized meal plans combined with the strength builder programs helped me achieve results
+                  faster than I ever thought possible. A game-changer for my fitness journey!"
+                </p>
+                <p><strong class="text-green">- Ronnie Coleman
+                  </strong></p>
+                <p>TX, USA</p>
+                <div class="stars">⭐⭐⭐⭐⭐</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Testimonial 3 -->
+          <div class="testimonial-slide-item">
+            <div class="main-testimonial">
+              <div class="testimonial-image">
+                <img src="photos/fed9ca4e-fac3-4421-91c7-48ddcbc23081.jpeg" alt="Mike Tyson
+" style="width: 100%; height: 100%; object-fit: cover;">
+              </div>
+              <div class="testimonial-content">
+                <p class="testimonial-quote">
+                  "Excellent support and the community forums are incredibly motivating. The trainers are highly
+                  knowledgeable and always provide clear guidance on form and technique."
+                </p>
+                <p><strong class="text-green">- Mike Tyson
+                  </strong></p>
+                <p>CA, USA</p>
+                <div class="stars">⭐⭐⭐⭐⭐</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="cta-banner">
+        <h2 class="cta-heading">Connect Engage Transform</h2>
+        <p>
+          Join a Vibrant Community For Fuel Motivation, Engagement Drives
+          Progress, And Transformation
+        </p>
+        <a href="login.html" class="btn-cta-link">Join Now</a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>
+        <div class="logo">FITusion</div>
+        <p class="footer-logo-text">
+          Your Go-To For Personalized Workouts, <br> Meal Plans, And Expert Fitness
+          Advice.
+        </p>
+      </div>
+      <div class="footer-links">
+
+        <div class="footer-socials">
+          <p>Follow Us On</p>
+          <div class="social-icons-wrapper">
+            <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+          </div>
+        </div>
+
+        <div class="footer-contact">
+          <p class="contact-heading" style="color: #9eff00; font-weight: bold;">Contact</p>
+          <p class="text-white">Monday - Sunday</p>
+          <p>8:00 AM - 8:00 PM</p>
+          <p>E-mail: Fitfusion@gmail.com</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ✅ all your footer and closing divs go above -->
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const wrapper = document.getElementById("carousel-content-wrapper");
+        const prevBtn = document.getElementById("prev-testimonial");
+        const nextBtn = document.getElementById("next-testimonial");
+        const carouselContainer = document.getElementById("testimonial-carousel");
+        const slides = document.querySelectorAll(".testimonial-slide-item");
+
+        let currentIndex = 0;
+        const totalSlides = slides.length;
+
+        const updateCarousel = () => {
+          const translationDistance = carouselContainer.clientWidth;
+          const translation = -currentIndex * translationDistance;
+
+          wrapper.style.transform = `translateX(${translation}px)`;
+          prevBtn.style.display = currentIndex === 0 ? "none" : "flex";
+          nextBtn.style.display =
+            currentIndex === totalSlides - 1 ? "none" : "flex";
+        };
+
+        nextBtn.addEventListener("click", () => {
+          if (currentIndex < totalSlides - 1) {
+            currentIndex++;
+            updateCarousel();
+          }
+        });
+
+        prevBtn.addEventListener("click", () => {
+          if (currentIndex > 0) {
+            currentIndex--;
+            updateCarousel();
+          }
+        });
+
+        setTimeout(updateCarousel, 50);
+      });
+    </script>
+</body>
+
+</html>

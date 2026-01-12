@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fitness App - Login/Register</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
+
+    /* Custom Color Variables */
+    :root {
+      --primary-green: #90ee02; /* Neon Green */
+      --dark-background: #000000;
+      --secondary-dark: #1a1a1a;
+      --text-light: #ffffff;
+      --input-bg: #2a2a2a; /* Slightly lighter dark for inputs */
+      --input-border: #444444;
+      --overlay-text-shadow: 0 0 5px rgba(0,0,0,0.6); /* For better text readability on images */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+      background-color: var(--dark-background); /* Now the default solid color */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* === GLOBAL BACKGROUND CHANGES START HERE === */
+
+    /* The old blurred background body::before is REMOVED */
+
+    /* === NEW SPLIT BACKGROUND === */
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0;
+      /* Position the green part on the right */
+      right: 0; 
+      width: 60%; /* Controls how much screen the green covers */
+      height: 100%;
+      background-color: var(--primary-green);
+      /* Creates the slanted diagonal split matching the image */
+      clip-path: polygon(25% 0%, 100% 0%, 100% 100%, 0% 100%); 
+      z-index: -1; 
+    }
+
+    /* === GLOBAL BACKGROUND CHANGES END HERE === */
+
+    .container {
+      background-color: var(--secondary-dark);
+      border-radius: 15px;
+      box-shadow: 0 14px 28px rgba(0,0,0,0.4), 0 10px 10px rgba(0,0,0,0.3);
+      position: relative;
+      overflow: hidden;
+      width: 900px;
+      max-width: 95%;
+      min-height: 580px;
+      border: 1px solid var(--input-border);
+    }
+
+    /* === Typography === */
+    h1 {
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text-light);
+      text-shadow: var(--overlay-text-shadow);
+    }
+
+    h2 {
+      font-weight: 600;
+      margin-top: 0;
+      margin-bottom: 20px;
+      color: var(--primary-green);
+    }
+
+    p {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 22px;
+      margin: 20px 0 30px;
+      color: var(--text-light);
+      text-shadow: var(--overlay-text-shadow);
+    }
+
+    span {
+        color: var(--text-light);
+        font-size: 12px;
+        margin-bottom: 10px;
+    }
+
+    a {
+      color: var(--primary-green);
+      font-size: 14px;
+      text-decoration: none;
+      margin: 15px 0;
+      transition: color 0.3s ease;
+    }
+
+    a:hover {
+      color: var(--text-light);
+    }
+
+    /* === Buttons === */
+    button {
+      border-radius: 25px;
+      border: 1px solid var(--primary-green);
+      background-color: var(--primary-green);
+      color: var(--dark-background);
+      font-size: 13px;
+      font-weight: bold;
+      padding: 14px 50px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: transform 80ms ease-in, background-color 0.3s ease, color 0.3s ease;
+      cursor: pointer;
+    }
+
+    button:hover {
+        background-color: transparent;
+        color: var(--primary-green);
+    }
+
+    button.ghost {
+      background-color: transparent;
+      border-color: var(--text-light);
+      color: var(--text-light);
+    }
+
+    button.ghost:hover {
+        background-color: var(--primary-green);
+        color: var(--dark-background);
+        border-color: var(--primary-green);
+    }
+
+    /* === Forms and Inputs === */
+    form {
+      background-color: var(--secondary-dark);
+      display: flex;
+      flex-direction: column;
+      padding: 0 50px;
+      height: 100%;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    input {
+      background-color: var(--input-bg);
+      border: 1px solid var(--input-border);
+      color: var(--text-light);
+      padding: 15px 20px;
+      margin: 10px 0;
+      width: 100%;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    input::placeholder {
+        color: #888;
+    }
+
+    .form-container {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      transition: all 0.6s ease-in-out;
+    }
+
+    .sign-in-container {
+      left: 0;
+      width: 50%;
+      z-index: 2;
+    }
+
+    .container.right-panel-active .sign-in-container {
+      transform: translateX(100%);
+    }
+
+    .sign-up-container {
+      left: 0;
+      width: 50%;
+      opacity: 0;
+      z-index: 1;
+    }
+
+    .container.right-panel-active .sign-up-container {
+      transform: translateX(100%);
+      opacity: 1;
+      z-index: 5;
+      animation: show 0.6s;
+    }
+
+    @keyframes show {
+      0% { opacity: 0; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* === Overlay Panel Structure === */
+    .overlay-container {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 50%;
+      height: 100%;
+      overflow: hidden;
+      transition: transform 0.6s ease-in-out;
+      z-index: 100;
+    }
+
+    .container.right-panel-active .overlay-container {
+      transform: translateX(-100%);
+    }
+
+    .overlay {
+      /* Base overlay container for sliding */
+      position: relative;
+      left: -100%;
+      height: 100%;
+      width: 200%;
+      transform: translateX(0);
+      transition: transform 0.6s ease-in-out;
+      display: flex;
+    }
+
+    .container.right-panel-active .overlay {
+      transform: translateX(50%);
+    }
+
+    .overlay-panel {
+      /* Text container for better alignment */
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center; /* Vertically center content */
+      padding: 0 40px;
+      text-align: center;
+      top: 0;
+      height: 100%;
+      width: 50%;
+      transition: transform 0.6s ease-in-out;
+      z-index: 3; /* Ensure text is above image and overlay */
+      color: var(--text-light); /* Ensure text color is applied */
+    }
+    
+    /* --- IMAGE AND OVERLAY STYLES --- */
+
+    /* Generic style for the full panel backgrounds */
+    .overlay-image-panel {
+        position: absolute;
+        top: 0;
+        height: 100%;
+        width: 50%;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+
+    /* Darkening overlay for text legibility (applied to both image panels) */
+    .overlay-image-panel::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5); /* 50% opacity dark overlay */
+        z-index: 1;
+    }
+
+    /* Right Panel (Sign Up) Image */
+    .overlay-right-image {
+        right: 0;
+        background-image: url('photos/db97ab23-706c-4e10-a90b-6ad4f33d4853.jpeg'); /* Inspiring runner for Sign Up */
+        transform: translateX(0);
+        transition: transform 0.6s ease-in-out;
+    }
+
+    .container.right-panel-active .overlay-right-image {
+        transform: translateX(20%);
+    }
+
+    /* Left Panel (Login) Image */
+    .overlay-left-image {
+        left: 0;
+        background-image: url('photos/Maintaining a balanced diet.jpeg'); /* Strong workout for Welcome Back */
+        transform: translateX(-20%);
+        transition: transform 0.6s ease-in-out;
+    }
+
+    .container.right-panel-active .overlay-left-image {
+        transform: translateX(0);
+    }
+    /* --- END IMAGE STYLES --- */
+    
+    .overlay-left {
+      left: 0; /* Positioned relative to the 200% wide .overlay */
+      transform: translateX(-20%);
+    }
+
+    .container.right-panel-active .overlay-left {
+      transform: translateX(0);
+    }
+
+    .overlay-right {
+      right: 0; /* Positioned relative to the 200% wide .overlay */
+      transform: translateX(0);
+    }
+
+    .container.right-panel-active .overlay-right {
+      transform: translateX(20%);
+    }
+
+    .social-icons {
+      margin: 20px 0;
+      display: flex;
+      gap: 10px;
+    }
+
+    .social-icons .icon {
+      height: 45px;
+      width: 45px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-light);
+      font-size: 18px;
+      transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+
+    .social-icons .icon:hover {
+      background: var(--primary-green);
+      border-color: var(--primary-green);
+      color: var(--dark-background);
+    }
+
+    /* Small screen adjustments (same as before) */
+    @media (max-width: 768px) {
+        .overlay, .overlay-container {
+            display: none;
+        }
+        .container {
+            width: 95%;
+            min-height: 650px;
+        }
+        .form-container {
+            width: 100%;
+        }
+        .sign-in-container {
+            left: 0;
+            width: 100%;
+            z-index: 2;
+        }
+        .sign-up-container {
+            left: 0;
+            width: 100%;
+            opacity: 0;
+            z-index: 1;
+            position: absolute;
+        }
+        .container.right-panel-active .sign-in-container {
+            transform: translateX(0);
+            opacity: 0;
+            z-index: 1;
+        }
+        .container.right-panel-active .sign-up-container {
+            transform: translateX(0);
+            opacity: 1;
+            z-index: 2;
+        }
+        form {
+            padding: 0 30px;
+        }
+        input, button {
+            width: 100%;
+        }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="container">
+    <div class="form-container sign-up-container">
+      <form id="signupForm">
+        <h1>Forge Your Journey</h1>
+        <h2>Create Account</h2>
+        <div class="social-icons">
+          <a href="#" class="icon"><i class="fab fa-google"></i></a>
+          <a href="#" class="icon"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="icon"><i class="fab fa-apple"></i></a>
+        </div>
+        <span>or join with your email</span>
+        <input type="text" placeholder="Name" />
+        <input type="email" placeholder="Email" />
+        <input type="password" placeholder="Password" />
+        <button type="submit">Start Training</button>
+      </form>
+    </div>
+    <div class="form-container sign-in-container">
+      <form id="loginForm">
+        <h1>Welcome Back, Champion!</h1>
+        <h2>Sign in</h2>
+        <div class="social-icons">
+          <a href="p.html" class="icon"><i class="fab fa-google"></i></a>
+          <a href="#" class="icon"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="icon"><i class="fab fa-apple"></i></a>
+        </div>
+        <span>or log in with your account</span>
+        <input type="email" id="loginEmail" placeholder="Email" required />
+        <input type="password" id="loginPassword" placeholder="Password" required />
+        <a href="#">Forgot your password? Reset it.</a>
+        <button type="submit">Login Now</button>
+      </form>
+    </div>
+    <div class="overlay-container">
+      <div class="overlay">
+        
+        <div class="overlay-image-panel overlay-left-image"></div>
+        
+        <div class="overlay-image-panel overlay-right-image"></div>
+
+        <div class="overlay-panel overlay-left">
+          <h1>Welcome Back!</h1>
+          <p>Ready for your next workout? Log in to continue your progress!</p>
+          <button class="ghost" id="signIn">Login</button>
+        </div>
+        
+        <div class="overlay-panel overlay-right">
+          <h1>Hello, Future Self!</h1>
+          <p>Enter your details and begin your ultimate fitness transformation!</p>
+          <button class="ghost" id="signUp">Sign Up</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const signUpButton = document.getElementById('signUp');
+    const signInButton = document.getElementById('signIn');
+    const container = document.getElementById('container');
+  
+    signUpButton.addEventListener('click', () => {
+      container.classList.add("right-panel-active");
+    });
+  
+    signInButton.addEventListener('click', () => {
+      container.classList.remove("right-panel-active");
+    });
+  
+    // Dummy login/signup scripts remain for structure
+    const loginForm = document.getElementById('loginForm');
+    
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+  
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+  
+      const loginData = {
+        email: email,
+        password: password
+      };
+  
+      try {
+        // Replace with your actual backend login endpoint
+        const response = await fetch('http://localhost:8080/api/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(loginData)
+        });
+  
+        const data = await response.json();
+  
+        if (response.ok) {
+          alert('Login successful! Redirecting to dashboard...');
+          // window.location.href = "dashboard 2.html" 
+        } else {
+          alert('Login failed: ' + (data.message || 'Invalid credentials.'));
+        }
+      } catch (error) {
+        console.error('Error during login:', error);
+        alert('Something went wrong! Please try again later.');
+      }
+    });
+  
+    const signupForm = document.getElementById('signupForm');
+
+    signupForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const name = signupForm.querySelector('input[placeholder="Name"]').value;
+      const email = signupForm.querySelector('input[placeholder="Email"]').value;
+      const password = signupForm.querySelector('input[placeholder="Password"]').value;
+
+      const signupData = {
+        name: name,
+        email: email,
+        password: password
+      };
+
+      try {
+        // Replace with your actual backend signup endpoint
+        const response = await fetch('http://localhost:8080/api/signup', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(signupData)
+          
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          alert(data.message || "User registered successfully! Please log in.");
+          container.classList.remove("right-panel-active");
+        } else {
+          alert('Signup failed: ' + (data.message || 'Please check your details and try again.'));
+        }
+      } catch (error) {
+        console.error('Error during signup:', error);
+        alert('Something went wrong! Please try again later.');
+      }
+    });
+  </script>
+
+</body>
+</html>

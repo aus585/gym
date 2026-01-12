@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Profile | Simplified</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #90ee02;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        :root {
+            --primary-green: #90ee02;
+            --dark-background: #000000;
+            --secondary-dark: #1a1a1a;
+            --text-light: #ffffff;
+        }
+
+        .primary-green-text {
+            color: var(--primary-green);
+        }
+
+        .bg-secondary-dark {
+            background-color: var(--secondary-dark);
+        }
+
+        .bg-primary-green {
+            background-color: var(--primary-green);
+        }
+
+        .icon {
+            width: 28px;
+            height: 28px;
+            stroke-width: 2.5;
+        }
+
+        /* Navigation item hover effect (Enhanced) */
+        .nav-item {
+            transition: background-color 0.3s, transform 0.2s, color 0.3s, text-decoration 0.3s;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            z-index: 1;
+        }
+
+        .nav-item:hover,
+        .nav-item.active:hover {
+            background-color: rgba(144, 238, 2, 0.15);
+            transform: scale(1.03);
+            color: var(--primary-green);
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        .nav-item.active {
+            background-color: var(--secondary-dark);
+        }
+
+        /* Input styling */
+        .profile-input {
+            background-color: transparent;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            padding: 2px 4px;
+            transition: border-color 0.3s, background-color 0.3s;
+            color: #ffffff;
+        }
+
+        .profile-input:focus {
+            border-color: var(--primary-green);
+            background-color: rgba(144, 238, 2, 0.1);
+            outline: none;
+        }
+
+        .profile-input:disabled {
+            color: #ffffff;
+            cursor: default;
+            background-color: transparent;
+            border-color: transparent;
+        }
+
+        .profile-input.editable {
+            border: 1px solid #4a4a4a;
+            background-color: rgba(26, 26, 26, 0.8);
+        }
+
+        /* Card hover effects */
+        .metric-card {
+            transition: transform 0.2s ease-in-out, border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            border: 1px solid transparent;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: var(--primary-green);
+            box-shadow: 0 8px 25px rgba(144, 238, 2, 0.15);
+        }
+
+        /* Segmented Control Styling */
+        .unit-option.selected,
+        .gender-option.selected {
+            background-color: var(--primary-green);
+            color: var(--dark-background);
+            font-weight: bold;
+        }
+
+        .unit-option,
+        .gender-option {
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Profile Image/Placeholder Styling */
+        .profile-image-container {
+            position: relative;
+            width: 128px;
+            height: 128px;
+            border-radius: 9999px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--primary-green);
+            color: var(--dark-background);
+            font-size: 3rem;
+            font-weight: bold;
+            border: 4px solid var(--primary-green);
+            box-shadow: 0 4px 12px rgba(144, 238, 2, 0.2);
+            flex-shrink: 0;
+        }
+
+        .profile-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .upload-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+            cursor: pointer;
+        }
+
+        .profile-image-container.editable:hover .upload-overlay {
+            opacity: 1;
+        }
+
+        .upload-overlay i {
+            stroke: var(--primary-green);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-green': '#90ee02',
+                        'dark-background': '#000000',
+                        'secondary-dark': '#1a1a1a',
+                        'text-light': '#ffffff',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-dark-background">
+    <!-- Sidebar Navigation - Fixed on Right -->
+    <div class="fixed right-0 top-0 h-full w-full md:w-80 bg-secondary-dark p-6 flex flex-col justify-between overflow-y-auto z-50">
+        <div>
+            <div class="mb-8">
+                <h2 class="text-3xl font-extrabold primary-green-text tracking-widest">FITusion</h2>
+            </div>
+            <nav class="space-y-3">
+                <a href="d.html" class="nav-item flex items-center rounded-lg font-medium active">
+                    <i data-lucide="layout-dashboard" class="icon mr-3"></i>
+                    Dashboard
+                </a>
+                <a href="workout-plan.html" class="nav-item flex items-center rounded-lg font-medium">
+                    <i data-lucide="dumbbell" class="icon mr-3"></i>
+                    Workouts
+                </a>
+                <a href="rough.html" class="nav-item flex items-center rounded-lg font-medium">
+                    <i data-lucide="apple" class="icon mr-3"></i>
+                    Nutrition Plan
+                </a>
+            </nav>
+            <div class="mt-8">
+                <h3 class="text-sm font-semibold text-gray-400 mb-4 tracking-wider uppercase">Account Settings</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-3 bg-dark-background rounded-lg">
+                        <div class="flex items-center">
+                            <i data-lucide="bell" class="icon w-6 h-6 mr-3 primary-green-text"></i>
+                            <span class="text-text-light">Notifications</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" checked class="sr-only peer">
+                            <div
+                                class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-green">
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-8 space-y-3">
+            <button
+                class="w-full py-3 bg-primary-green text-dark-background font-bold rounded-xl hover:bg-primary-green/80 transition duration-200 shadow-lg">
+                LOG OUT
+            </button>
+            <button
+                class="w-full py-3 border border-red-500 text-red-500 font-bold rounded-xl hover:bg-red-500/10 transition duration-200">
+                DELETE ACCOUNT
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content Area - Takes remaining space on left -->
+    <div class="min-h-screen md:mr-80 p-6 md:p-12 overflow-y-auto">
+        <div class="max-w-4xl mx-auto">
+            <div class="flex flex-col md:flex-row items-center md:items-start space-y-4 md:space-y-0 md:space-x-8 mb-8">
+                <div id="profile-pic-container" class="profile-image-container relative flex-shrink-0">
+                    <img id="profile-image" src="" alt="User Initials" class="profile-image hidden">
+                    <span id="initials-placeholder">CJ</span>
+                    <label for="profile-pic-upload" id="upload-overlay" class="upload-overlay hidden">
+                        <i data-lucide="camera" class="icon w-8 h-8"></i>
+                        <span class="text-xs mt-1 text-white">Upload</span>
+                    </label>
+                    <input type="file" id="profile-pic-upload" accept="image/*" class="hidden">
+                </div>
+                <div class="text-center md:text-left flex-grow">
+                    <h1 class="text-3xl font-extrabold mb-1">
+                        <input id="user-name" type="text" value="CHLOE JOHNSON"
+                            class="profile-input text-center md:text-left tracking-wide" data-key="name" disabled>
+                    </h1>
+                    <p class="text-gray-400 mb-1">
+                        <input id="user-email" type="email" value="chloe.johnson@email.com"
+                            class="profile-input text-center md:text-left text-sm w-64" data-key="email" disabled>
+                    </p>
+                    <p class="text-gray-400 mb-1 flex items-center justify-center md:justify-start">
+                        <span class="text-sm mr-2 text-gray-500">DOB:</span>
+                        <input id="user-dob" type="date" value="1996-10-25"
+                            class="profile-input text-center md:text-left text-sm w-36" data-key="dob" disabled>
+                    </p>
+                    <p class="text-gray-400">
+                        <input id="user-phone" type="tel" value="+1 (855) 123-467"
+                            class="profile-input text-center md:text-left text-sm w-44" data-key="phone" disabled>
+                    </p>
+                </div>
+                <div id="action-buttons" class="flex flex-col space-y-2 md:space-y-0 md:flex-row md:space-x-2">
+                    <button id="edit-profile-btn"
+                        class="p-3 bg-secondary-dark rounded-xl primary-green-text border border-primary-green hover:bg-primary-green/20 transition duration-200 shadow-lg flex items-center">
+                        <i data-lucide="pencil" class="icon w-5 h-5 mr-2"></i>
+                        Edit
+                    </button>
+                    <button id="save-profile-btn"
+                        class="p-3 bg-primary-green text-dark-background font-bold rounded-xl hover:bg-primary-green/80 transition duration-200 shadow-lg hidden items-center">
+                        <i data-lucide="save" class="icon w-5 h-5 mr-2"></i>
+                        Save
+                    </button>
+                    <button id="cancel-edit-btn"
+                        class="p-3 bg-red-600/20 text-red-500 font-bold rounded-xl hover:bg-red-600/30 transition duration-200 shadow-lg hidden items-center">
+                        <i data-lucide="x" class="icon w-5 h-5 mr-2"></i>
+                        Cancel
+                    </button>
+                </div>
+            </div>
+            <h2 class="text-xl font-bold mb-4 tracking-wider uppercase mt-8">Gender</h2>
+            <div class="bg-secondary-dark p-2 rounded-xl flex space-x-1 mb-12" id="gender-segmented-control">
+                <button data-gender="female"
+                    class="gender-option w-1/3 py-2 rounded-lg text-center bg-dark-background text-text-light hover:bg-dark-background/50 flex items-center justify-center transition duration-200"
+                    disabled>
+                    <i data-lucide="badge-woman" class="icon w-5 h-5 mr-2"></i>
+                    Female
+                </button>
+                <button data-gender="male"
+                    class="gender-option w-1/3 py-2 rounded-lg text-center bg-dark-background text-text-light hover:bg-dark-background/50 flex items-center justify-center transition duration-200"
+                    disabled>
+                    <i data-lucide="badge-man" class="icon w-5 h-5 mr-2"></i>
+                    Male
+                </button>
+                <button data-gender="other"
+                    class="gender-option w-1/3 py-2 rounded-lg text-center bg-dark-background text-text-light hover:bg-dark-background/50 flex items-center justify-center transition duration-200"
+                    disabled>
+                    <i data-lucide="users" class="icon w-5 h-5 mr-2"></i>
+                    Other
+                </button>
+                <input type="hidden" id="metric-gender" value="female" data-key="gender">
+            </div>
+            <h2 class="text-xl font-bold mb-4 tracking-wider uppercase">Fitness Metrics</h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-12">
+                <div
+                    class="metric-card bg-secondary-dark p-6 rounded-xl flex flex-col items-center justify-center text-center shadow-md">
+                    <i data-lucide="calendar" class="icon mb-2 primary-green-text"></i>
+                    <p class="text-sm uppercase text-gray-400">Age</p>
+                    <input id="metric-age" type="number" value="29"
+                        class="profile-input text-2xl font-bold w-16 text-center mt-1" data-key="age" disabled>
+                </div>
+                <div
+                    class="metric-card bg-secondary-dark p-6 rounded-xl flex flex-col items-center justify-center text-center shadow-md">
+                    <i data-lucide="person-standing" class="icon mb-2 primary-green-text"></i>
+                    <p class="text-sm uppercase text-gray-400">Current Body Type</p>
+                    <input id="metric-current-body-type" type="text" value="Mesomorph"
+                        class="profile-input text-2xl font-bold w-32 text-center mt-1" data-key="current-body-type"
+                        disabled>
+                </div>
+                <div
+                    class="metric-card bg-secondary-dark p-6 rounded-xl flex flex-col items-center justify-center text-center shadow-md">
+                    <i data-lucide="target" class="icon mb-2 primary-green-text"></i>
+                    <p class="text-sm uppercase text-gray-400">Goal Body Type</p>
+                    <select id="metric-goal-body-type" class="profile-input text-2xl font-bold w-full text-center mt-1"
+                        data-key="goal-body-type" style="appearance: none;" disabled>
+                        <option value="Lean">Lean</option>
+                        <option value="Gain Muscle" selected>Gain Muscle</option>
+                        <option value="Maintain">Maintain</option>
+                        <option value="Shred">Shred</option>
+                    </select>
+                </div>
+                <div
+                    class="metric-card bg-secondary-dark p-6 rounded-xl flex flex-col items-center justify-center text-center shadow-md">
+                    <i data-lucide="maximize-2" class="icon mb-2 primary-green-text"></i>
+                    <p class="text-sm uppercase text-gray-400" id="height-unit-label">Height (cm)</p>
+
+                    <input id="metric-height-cm" type="number" value="168"
+                        class="profile-input text-2xl font-bold w-20 text-center mt-1" data-key="height-cm" min="50"
+                        max="250" disabled>
+
+                    <div id="metric-height-ft-in" class="mt-1 hidden space-x-1 items-center">
+                        <input id="metric-height-ft" type="number" value="5"
+                            class="profile-input text-xl font-bold w-12 text-center" data-key="height-ft" min="1"
+                            max="8" disabled><span class="text-xl font-bold">ft</span>
+                        <input id="metric-height-in" type="number" value="6"
+                            class="profile-input text-xl font-bold w-12 text-center" data-key="height-in" min="0"
+                            max="11" disabled><span class="text-xl font-bold">in</span>
+                    </div>
+
+                    <div id="height-unit-toggle" class="bg-dark-background p-1 rounded-lg flex space-x-1 mt-3 text-sm">
+                        <button data-unit="cm" class="unit-option selected px-2 py-1 rounded-md" disabled>CM</button>
+                        <button data-unit="ftin" class="unit-option px-2 py-1 rounded-md" disabled>FT/IN</button>
+                    </div>
+                </div>
+                <div
+                    class="metric-card bg-secondary-dark p-6 rounded-xl flex flex-col items-center justify-center text-center shadow-md">
+                    <i data-lucide="scale" class="icon mb-2 primary-green-text"></i>
+                    <p class="text-sm uppercase text-gray-400">Weight (kg)</p>
+                    <input id="metric-weight" type="number" value="68"
+                        class="profile-input text-2xl font-bold w-20 text-center mt-1" data-key="weight" min="20"
+                        max="300" disabled>
+                </div>
+                <div
+                    class="metric-card bg-secondary-dark p-6 rounded-xl flex flex-col items-center justify-center text-center shadow-md">
+                    <i data-lucide="gauge" class="icon mb-2 primary-green-text"></i>
+                    <p class="text-sm uppercase text-gray-400">BMI</p>
+                    <p id="metric-bmi" class="text-2xl font-bold text-text-light mt-1">--</p>
+                    <p id="bmi-status" class="text-xs mt-1 primary-green-text">(Healthy)</p>
+                </div>
+            </div>
+            <h2 class="text-xl font-bold mb-4 tracking-wider uppercase">Water Intake</h2>
+            <div class="metric-card bg-secondary-dark p-6 rounded-xl flex items-start space-x-4 shadow-md">
+                <i data-lucide="droplet" class="icon w-8 h-8 flex-shrink-0 primary-green-text"></i>
+                <div>
+                    <p class="text-2xl font-bold">
+                        <span id="water-recommendation">--</span> L / Day
+                    </p>
+                    <p class="text-sm text-gray-400 mt-1"></p>
+                </div>
+            </div>
+            <h2 class="text-xl font-bold mt-12 mb-4 tracking-wider uppercase">Help & Support</h2>
+            <div id="help-support-card"
+                class="faq-card block bg-secondary-dark p-6 rounded-xl flex items-start space-x-4 shadow-md border border-primary-green/50 hover:bg-primary-green/20 cursor-pointer transition duration-200">
+                <i data-lucide="help-circle" class="icon w-8 h-8 flex-shrink-0 primary-green-text"></i>
+                <div>
+                    <p class="text-xl font-bold text-text-light">Help & Support</p>
+                    <p class="text-sm text-gray-400 mt-1">How can we help you?</p>
+                </div>
+            </div>
+            <div id="faq-section" class="mt-8 space-y-4 hidden">
+                <h3 class="text-lg font-bold primary-green-text">Frequently Asked Questions</h3>
+
+                <div class="faq-card bg-secondary-dark p-4 rounded-lg shadow-sm cursor-pointer">
+                    <details>
+                        <summary class="text-text-light font-semibold hover:primary-green-text transition-colors">How do
+                            I update my profile information?</summary>
+                        <p class="text-gray-400 mt-2 text-sm">Click the **Edit** button to unlock the profile fields.
+                            Use the **Save** button to confirm your changes or **Cancel** to discard them.</p>
+                    </details>
+                </div>
+                <div class="faq-card bg-secondary-dark p-4 rounded-lg shadow-sm cursor-pointer">
+                    <details>
+                        <summary class="text-text-light font-semibold hover:primary-green-text transition-colors">How is
+                            my water intake calculated?</summary>
+                        <p class="text-gray-400 mt-2 text-sm">Your recommended water intake is dynamically calculated
+                            based on your age (from DOB), gender, height, weight, and your current fitness goal. Staying
+                            hydrated is key!</p>
+                    </details>
+                </div>
+                <div class="faq-card bg-secondary-dark p-4 rounded-lg shadow-sm cursor-pointer">
+                    <details>
+                        <summary class="text-text-light font-semibold hover:primary-green-text transition-colors">What
+                            do the 'Body Type' fields mean?</summary>
+                        <p class="text-gray-400 mt-2 text-sm">The 'Current Body Type' describes your physique as it is
+                            now (e.g., Mesomorph, Endomorph, Ectomorph). The 'Goal Body Type' specifies what you aim to
+                            achieve (e.g., Lean, Gain Muscle, Maintain).</p>
+                    </details>
+                </div>
+                <div class="faq-card bg-secondary-dark p-4 rounded-lg shadow-sm cursor-pointer">
+                    <details>
+                        <summary class="text-text-light font-semibold hover:primary-green-text transition-colors">Why is
+                            my BMI not updating?</summary>
+                        <p class="text-gray-400 mt-2 text-sm">Ensure you have entered valid, positive numbers for your
+                            Date of Birth, height, and weight. All fields must have values for BMI to be calculated.</p>
+                    </details>
+                </div>
+            </div>
+            <p id="error-message" class="text-red-500 mt-4 text-sm hidden"></p>
+        </div>
+    </div>
+    <script type="text/javascript">
+        // Initialize Lucide Icons
+        lucide.createIcons();
+        let editMode = false;
+        let currentHeightUnit = 'cm';
+        let originalProfileData = {};
+        let profilePictureDataURL = localStorage.getItem('profilePicture') || '';
+
+        // --- Utility Functions ---
+
+        /** Generates initials from a full name (e.g., "Chloe Johnson" -> "CJ"). */
+        function getInitials(fullName) {
+            if (!fullName) return 'NA';
+            const parts = fullName.split(' ').filter(p => p.length > 0);
+            if (parts.length === 0) return 'NA';
+            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+            return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+        }
+
+        /** Updates the profile picture display (image or initials). */
+        function updateProfilePictureDisplay() {
+            const imgElement = document.getElementById('profile-image');
+            const initialsElement = document.getElementById('initials-placeholder');
+            const nameInput = document.getElementById('user-name');
+            const initials = getInitials(nameInput.value);
+
+            if (profilePictureDataURL) {
+                imgElement.src = profilePictureDataURL;
+                imgElement.classList.remove('hidden');
+                initialsElement.classList.add('hidden');
+            } else {
+                imgElement.src = '';
+                imgElement.classList.add('hidden');
+                initialsElement.classList.remove('hidden');
+                initialsElement.textContent = initials;
+            }
+        }
+
+        const CM_IN_INCH = 2.54;
+        /** Converts CM to Feet and Inches. Returns { ft: number, inch: number } */
+        function cmToFtIn(cm) {
+            const totalInches = cm / CM_IN_INCH;
+            const ft = Math.floor(totalInches / 12);
+            const inches = Math.round(totalInches % 12);
+            return { ft: ft, inch: inches };
+        }
+        /** Converts Feet and Inches to CM. Returns number (cm) */
+        function ftInToCm(ft, inches) {
+            const totalInches = (ft * 12) + inches;
+            return totalInches * CM_IN_INCH;
+        }
+        // --- Calculation Logic ---
+        function calculateAge(dobString) {
+            if (!dobString) return 0;
+            const today = new Date();
+            const birthDate = new Date(dobString);
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDifference = today.getMonth() - birthDate.getMonth();
+            if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            return age > 0 ? age : 0;
+        }
+        function calculateBMI(weightKg, heightCm) {
+            if (weightKg <= 0 || heightCm <= 0) return { bmi: 0, status: 'Invalid' };
+            const heightM = heightCm / 100;
+            const bmi = weightKg / (heightM * heightM);
+            let status = '';
+            if (bmi < 18.5) status = 'Underweight';
+            else if (bmi >= 18.5 && bmi <= 24.9) status = 'Healthy';
+            else if (bmi >= 25 && bmi <= 29.9) status = 'Overweight';
+            else status = 'Obese';
+            return { bmi: bmi.toFixed(1), status: status };
+        }
+        function calculateWaterIntake(age, gender, heightCm, weightKg, goalBodyType) {
+            if (weightKg <= 0 || heightCm <= 0 || age <= 0) return '--';
+            let baseWaterML = weightKg * 30;
+
+            if (age < 30) baseWaterML *= 1.1;
+            else if (age > 55) baseWaterML *= 0.9;
+            if (gender === 'male') baseWaterML *= 1.05;
+            else if (gender === 'female') baseWaterML *= 0.95;
+            if (heightCm > 170) baseWaterML += (heightCm - 170) * 5;
+            if (goalBodyType === 'Gain Muscle' || goalBodyType === 'Shred') baseWaterML *= 1.2;
+            else if (goalBodyType === 'Lean') baseWaterML *= 1.1;
+            return (baseWaterML / 1000).toFixed(2);
+        }
+        // --- Core UI/Data Logic ---
+        /**
+         * Gets the height value in CM, handling unit conversion if FT/IN is active.
+         * @returns {number} Height in centimeters.
+         */
+        function getEffectiveHeightCm() {
+            if (currentHeightUnit === 'ftin') {
+                const ft = parseFloat(document.getElementById('metric-height-ft').value) || 0;
+                const inches = parseFloat(document.getElementById('metric-height-in').value) || 0;
+                return ftInToCm(ft, inches);
+            }
+            return parseFloat(document.getElementById('metric-height-cm').value) || 0;
+        }
+        function updateMetrics() {
+            const dobString = document.getElementById('user-dob').value;
+            const age = calculateAge(dobString);
+            const heightCm = getEffectiveHeightCm();
+            const weightKg = parseFloat(document.getElementById('metric-weight').value);
+            const gender = document.getElementById('metric-gender').value;
+            const goalBodyType = document.getElementById('metric-goal-body-type').value;
+            const bmiElement = document.getElementById('metric-bmi');
+            const bmiStatusElement = document.getElementById('bmi-status');
+            const waterElement = document.getElementById('water-recommendation');
+            const errorElement = document.getElementById('error-message');
+            const ageInput = document.getElementById('metric-age');
+
+            // --- NEW: Update initials dynamically on name change
+            updateProfilePictureDisplay();
+            // --- END NEW ---
+
+            // 1. Set calculated Age
+            ageInput.value = age;
+            // 2. Update Height Inputs if needed (ensure CM input reflects FT/IN change)
+            if (currentHeightUnit === 'ftin') {
+                document.getElementById('metric-height-cm').value = heightCm.toFixed(0);
+            } else {
+                const { ft, inch } = cmToFtIn(heightCm);
+                document.getElementById('metric-height-ft').value = ft;
+                document.getElementById('metric-height-in').value = inch;
+            }
+            // 3. Validation
+            if (heightCm <= 0 || weightKg <= 0 || age <= 0 || isNaN(heightCm) || isNaN(weightKg) || isNaN(age)) {
+                errorElement.textContent = "Please enter valid Date of Birth, Height, and Weight to calculate all metrics.";
+                errorElement.classList.remove('hidden');
+                bmiElement.textContent = '--';
+                bmiStatusElement.textContent = '(--)';
+                waterElement.textContent = '--';
+                return;
+            } else {
+                errorElement.classList.add('hidden');
+            }
+            // 4. Update BMI
+            const { bmi, status } = calculateBMI(weightKg, heightCm);
+            bmiElement.textContent = bmi;
+            bmiStatusElement.textContent = `(${status})`;
+            bmiStatusElement.classList.remove('text-red-500', 'text-yellow-500', 'primary-green-text');
+            if (status === 'Healthy') bmiStatusElement.classList.add('primary-green-text');
+            else if (status === 'Overweight' || status === 'Underweight') bmiStatusElement.classList.add('text-yellow-500');
+            else if (status === 'Obese') bmiStatusElement.classList.add('text-red-500');
+            // 5. Update Water Intake
+            const waterRec = calculateWaterIntake(age, gender, heightCm, weightKg, goalBodyType);
+            waterElement.textContent = waterRec;
+            // Save data to localStorage (after successful calculation)
+            saveAllData();
+        }
+        function switchHeightUnit(unit) {
+            currentHeightUnit = unit;
+            const cmInput = document.getElementById('metric-height-cm');
+            const ftInDiv = document.getElementById('metric-height-ft-in');
+            const unitLabel = document.getElementById('height-unit-label');
+            if (unit === 'cm') {
+                cmInput.classList.remove('hidden');
+                ftInDiv.classList.add('hidden');
+                unitLabel.textContent = 'Height (cm)';
+            } else {
+                cmInput.classList.add('hidden');
+                ftInDiv.classList.remove('hidden');
+                unitLabel.textContent = 'Height (ft/in)';
+            }
+            // Update button styles
+            document.querySelectorAll('.unit-option').forEach(btn => {
+                btn.classList.remove('selected');
+                if (btn.getAttribute('data-unit') === unit) btn.classList.add('selected');
+            });
+            // Re-apply edit state
+            toggleEditMode(editMode);
+            updateMetrics(); // Ensure all displays are updated after unit switch
+        }
+        function loadProfileData() {
+            const profileDetails = JSON.parse(localStorage.getItem('profileDetails')) || {
+                name: 'CHLOE JOHNSON', email: 'chloe.johnson@email.com', phone: '+1 (855) 123-467', dob: '1996-10-25'
+            };
+            const metrics = JSON.parse(localStorage.getItem('userMetrics')) || {
+                heightCm: 168, weightKg: 68, gender: 'female', currentBodyType: 'Mesomorph', goalBodyType: 'Gain Muscle', heightUnit: 'cm'
+            };
+            profilePictureDataURL = localStorage.getItem('profilePicture') || ''; // Load picture
+            // Load Profile
+            document.getElementById('user-name').value = profileDetails.name;
+            document.getElementById('user-email').value = profileDetails.email;
+            document.getElementById('user-phone').value = profileDetails.phone;
+            document.getElementById('user-dob').value = profileDetails.dob;
+            // Load Metrics
+            const cmValue = metrics.heightCm || 168;
+            document.getElementById('metric-height-cm').value = cmValue;
+            document.getElementById('metric-weight').value = metrics.weightKg || 68;
+            document.getElementById('metric-gender').value = metrics.gender || 'female';
+            document.getElementById('metric-current-body-type').value = metrics.currentBodyType || 'Mesomorph';
+            document.getElementById('metric-goal-body-type').value = metrics.goalBodyType || 'Gain Muscle';
+            // Set initial unit and gender UI
+            currentHeightUnit = metrics.heightUnit || 'cm';
+            switchHeightUnit(currentHeightUnit);
+            selectGenderButton(metrics.gender);
+
+            // Set initial image/initials display
+            updateProfilePictureDisplay();
+            updateMetrics();
+        }
+        function saveAllData() {
+            // Read FT/IN if active and convert to CM before saving
+            const finalHeightCm = getEffectiveHeightCm().toFixed(0);
+            const profileDetails = {
+                name: document.getElementById('user-name').value, email: document.getElementById('user-email').value,
+                phone: document.getElementById('user-phone').value, dob: document.getElementById('user-dob').value,
+            };
+            const metrics = {
+                heightCm: finalHeightCm, weightKg: parseFloat(document.getElementById('metric-weight').value),
+                gender: document.getElementById('metric-gender').value,
+                currentBodyType: document.getElementById('metric-current-body-type').value,
+                goalBodyType: document.getElementById('metric-goal-body-type').value,
+                heightUnit: currentHeightUnit
+            };
+            localStorage.setItem('profileDetails', JSON.stringify(profileDetails));
+            localStorage.setItem('userMetrics', JSON.stringify(metrics));
+            localStorage.setItem('profilePicture', profilePictureDataURL); // Save picture data
+        }
+        function storeOriginalData() {
+            originalProfileData = {
+                name: document.getElementById('user-name').value, email: document.getElementById('user-email').value,
+                phone: document.getElementById('user-phone').value, dob: document.getElementById('user-dob').value,
+                heightCm: document.getElementById('metric-height-cm').value, heightFt: document.getElementById('metric-height-ft').value,
+                heightIn: document.getElementById('metric-height-in').value, weightKg: document.getElementById('metric-weight').value,
+                gender: document.getElementById('metric-gender').value, currentBodyType: document.getElementById('metric-current-body-type').value,
+                goalBodyType: document.getElementById('metric-goal-body-type').value, heightUnit: currentHeightUnit,
+                picture: profilePictureDataURL, // Store original picture URL
+            };
+        }
+        function restoreOriginalData() {
+            document.getElementById('user-name').value = originalProfileData.name; document.getElementById('user-email').value = originalProfileData.email;
+            document.getElementById('user-phone').value = originalProfileData.phone; document.getElementById('user-dob').value = originalProfileData.dob;
+            document.getElementById('metric-height-cm').value = originalProfileData.heightCm;
+            document.getElementById('metric-height-ft').value = originalProfileData.heightFt;
+            document.getElementById('metric-height-in').value = originalProfileData.heightIn;
+            document.getElementById('metric-weight').value = originalProfileData.weightKg;
+            document.getElementById('metric-current-body-type').value = originalProfileData.currentBodyType;
+            document.getElementById('metric-goal-body-type').value = originalProfileData.goalBodyType;
+            currentHeightUnit = originalProfileData.heightUnit;
+            profilePictureDataURL = originalProfileData.picture; // Restore picture URL
+            updateProfilePictureDisplay();
+            switchHeightUnit(currentHeightUnit);
+            selectGenderButton(originalProfileData.gender);
+        }
+        function toggleEditMode(enable) {
+            editMode = enable;
+            const profileInputs = document.querySelectorAll('.profile-input:not(#metric-age)');
+            document.getElementById('edit-profile-btn').classList.toggle('hidden', enable);
+            document.getElementById('save-profile-btn').classList.toggle('hidden', !enable);
+            document.getElementById('cancel-edit-btn').classList.toggle('hidden', !enable);
+
+            // Toggle profile picture upload overlay
+            document.getElementById('upload-overlay').classList.toggle('hidden', !enable);
+            document.getElementById('profile-pic-container').classList.toggle('editable', enable);
+
+            profileInputs.forEach(input => {
+                input.disabled = !enable;
+                input.classList.toggle('editable', enable);
+            });
+            // Handle height input specific disabling based on unit display
+            document.getElementById('metric-height-cm').disabled = (currentHeightUnit !== 'cm' || !enable);
+            document.getElementById('metric-height-ft').disabled = (currentHeightUnit !== 'ftin' || !enable);
+            document.getElementById('metric-height-in').disabled = (currentHeightUnit !== 'ftin' || !enable);
+            document.getElementById('metric-height-cm').classList.toggle('editable', currentHeightUnit === 'cm' && enable);
+            document.getElementById('metric-height-ft').classList.toggle('editable', currentHeightUnit === 'ftin' && enable);
+            document.getElementById('metric-height-in').classList.toggle('editable', currentHeightUnit === 'ftin' && enable);
+            // Toggle button disabling
+            document.querySelectorAll('.gender-option, .unit-option').forEach(btn => btn.disabled = !enable);
+        }
+        function selectGenderButton(genderValue) {
+            document.querySelectorAll('.gender-option').forEach(btn => {
+                btn.classList.remove('selected');
+                if (btn.getAttribute('data-gender') === genderValue) btn.classList.add('selected');
+            });
+            document.getElementById('metric-gender').value = genderValue;
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProfileData();
+            // --- Event Listeners ---
+            document.getElementById('edit-profile-btn').addEventListener('click', () => {
+                storeOriginalData();
+                toggleEditMode(true);
+            });
+            document.getElementById('save-profile-btn').addEventListener('click', () => {
+                updateMetrics();
+                toggleEditMode(false);
+            });
+            document.getElementById('cancel-edit-btn').addEventListener('click', () => {
+                restoreOriginalData();
+                updateMetrics();
+                toggleEditMode(false);
+            });
+            // Input Change Listeners (Real-time Metric Updates in Edit Mode)
+            const allEditableInputs = document.querySelectorAll('#user-dob, #metric-height-cm, #metric-height-ft, #metric-height-in, #metric-weight, #metric-goal-body-type, #metric-current-body-type, #user-name, #user-email, #user-phone');
+            allEditableInputs.forEach(input => {
+                input.addEventListener('input', () => { if (editMode) updateMetrics(); });
+                input.addEventListener('change', () => { if (editMode) updateMetrics(); });
+            });
+            // Profile Picture Upload Handler
+            document.getElementById('profile-pic-upload').addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        profilePictureDataURL = e.target.result;
+                        updateProfilePictureDisplay();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            // Gender Segmented Control
+            document.querySelectorAll('.gender-option').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    if (editMode && !e.currentTarget.disabled) {
+                        selectGenderButton(e.currentTarget.getAttribute('data-gender'));
+                        updateMetrics();
+                    }
+                });
+            });
+            // Height Unit Toggle Control
+            document.querySelectorAll('.unit-option').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    if (!e.currentTarget.disabled) {
+                        switchHeightUnit(e.currentTarget.getAttribute('data-unit'));
+                    }
+                });
+            });
+            // Help & Support FAQ toggle
+            document.getElementById('help-support-card').addEventListener('click', () => {
+                document.getElementById('faq-section').classList.toggle('hidden');
+            });
+            // Ensure initial state is correctly disabled
+            toggleEditMode(false);
+        });
+    </script>
+</body>
+
+</html>

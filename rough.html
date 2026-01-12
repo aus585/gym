@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Nutrition Planner Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Define color variables and scrollbar for dark mode */
+        :root {
+            --primary-green: #90ee02;
+            --dark-background: #000000;
+            --secondary-dark: #1a1a1a;
+            --border-color: #30363d;
+            --text-light: #ffffff;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-green);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--secondary-dark);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-background);
+            color: var(--text-light);
+            min-height: 10vh;
+        }
+
+        .primary-green-text {
+            color: var(--primary-green);
+        }
+
+        .bg-secondary-dark {
+            background-color: var(--secondary-dark);
+        }
+
+        .bg-primary-green {
+            background-color: var(--primary-green);
+        }
+
+        /* Input Styling */
+        .input-style {
+            background-color: var(--secondary-dark);
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            border-radius: 8px;
+            color: white;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-style:focus {
+            border-color: var(--primary-green);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(144, 238, 2, 0.3);
+        }
+
+        /* Chatbot Styling */
+        #chatbot-container {
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 100%;
+            width: 340px;
+            transform: translateX(340px);
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            z-index: 50;
+            box-shadow: -4px 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        #chatbot-container.open {
+            transform: translateX(0);
+        }
+
+        #chat-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 60;
+            box-shadow: 0 4px 12px rgba(144, 238, 2, 0.4);
+            transition: transform 0.3s;
+        }
+
+        #chat-button:hover {
+            transform: scale(1.05);
+        }
+
+        /* Table styling */
+        .meal-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+
+        .meal-table th {
+            background-color: var(--dark-background);
+            color: var(--primary-green);
+            padding: 12px 8px;
+            text-align: left;
+            border-bottom: 2px solid var(--border-color);
+            font-weight: 600;
+        }
+
+        .meal-table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .meal-table tr:hover {
+            background-color: rgba(144, 238, 2, 0.05);
+        }
+
+        .day-header {
+            background-color: var(--primary-green) !important;
+            color: var(--dark-background) !important;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .meal-type {
+            font-weight: 600;
+            color: var(--primary-green);
+        }
+
+        /* Navigation styling */
+        .nav-item {
+            transition: background-color 0.3s, transform 0.2s, color 0.3s, text-decoration 0.3s;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+        }
+
+        .nav-item:hover,
+        .nav-item.active:hover {
+            background-color: rgba(144, 238, 2, 0.15);
+            transform: scale(1.03);
+            color: var(--primary-green);
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        .nav-item.active {
+            background-color: var(--secondary-dark);
+        }
+
+        /* Profile styling */
+        .profile-image-container {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--primary-green);
+            color: var(--dark-background);
+            font-weight: bold;
+            border: 2px solid var(--primary-green);
+        }
+
+        .profile-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-green': '#90ee02',
+                        'dark-background': '#000000',
+                        'secondary-dark': '#1a1a1a',
+                        'border-color': '#30363d',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-dark-background flex">
+
+    <!-- Navigation Sidebar (Updated) -->
+    <div
+        class="fixed left-0 top-0 h-full w-64 bg-secondary-dark p-6 flex flex-col justify-between items-start z-20 border-r border-border-color">
+        <div class="w-full space-y-6">
+            <div class="mt-4 mb-8">
+                <h2 class="text-3xl font-extrabold primary-green-text tracking-widest">FITusion</h2>
+            </div>
+            <a href="d.html" class="nav-item w-full flex items-center rounded-lg font-medium">
+                <i data-lucide="layout-dashboard" class="icon mr-3 w-6 h-6"></i> Dashboard
+            </a>
+            <a href="workout-plan.html" class="nav-item w-full flex items-center rounded-lg font-medium">
+                <i data-lucide="dumbbell" class="icon mr-3 w-6 h-6"></i> Workouts
+            </a>
+            <a href="rough.html" class="nav-item w-full flex items-center rounded-lg font-medium active">
+                <i data-lucide="apple" class="icon mr-3 w-6 h-6"></i> Nutrition Plan
+            </a>
+            <a href="p.html" class="nav-item w-full flex items-center rounded-lg font-medium">
+                <i data-lucide="user" class="icon mr-3 w-6 h-6"></i> Profile
+            </a>
+        </div>
+        <div class="w-full mb-4">
+            <button class="text-gray-400 hover:text-red-500 transition flex items-center">
+                <i data-lucide="log-out" class="icon mr-2 w-5 h-5"></i> Logout
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div id="main-content" class="flex-grow p-6 md:p-12 ml-64 transition-all duration-400">
+        <div class="max-w-6xl mx-auto">
+
+            <!-- Header and Profile -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+                <div>
+                    <h1 class="text-4xl font-extrabold primary-green-text mb-2">AI Nutrition Planner</h1>
+                    <p class="text-gray-400">Generate a personalized, detailed meal plan based on your metrics and
+                        goals.</p>
+                </div>
+                <!-- User Profile Display - Moved to top right -->
+                <div class="mt-4 md:mt-0 flex items-center space-x-3">
+                    <div class="text-right">
+                        <p class="text-lg font-semibold" id="user-name-display">User</p>
+                        <p class="text-sm text-gray-400">Nutrition Enthusiast</p>
+                    </div>
+                    <div class="profile-image-container">
+                        <img id="profile-image" src="" alt="User" class="profile-image hidden">
+                        <span id="initials-placeholder">U</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Motivational Quote Card -->
+            <div id="quote-card"
+                class="bg-primary-green/10 p-4 rounded-xl shadow-inner border border-primary-green/30 mb-10 cursor-pointer hover:bg-primary-green/15 transition duration-300">
+                <div class="flex items-center justify-between">
+                    <p id="motivational-quote" class="italic text-lg text-white">"The journey of a thousand miles begins
+                        with a single step towards a healthier plate."</p>
+                    <button id="next-quote-btn"
+                        class="text-primary-green hover:text-white transition duration-200 p-2 rounded-full">
+                        <i data-lucide="chevrons-right" class="icon w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 1. Configuration Section -->
+            <div class="bg-secondary-dark p-6 rounded-xl shadow-2xl border border-border-color mb-12">
+                <h2 class="text-2xl font-bold mb-6 flex items-center"><i data-lucide="sliders"
+                        class="icon w-6 h-6 mr-3 text-primary-green"></i> Plan Configuration</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div>
+                        <label for="input-weight" class="block text-sm font-medium mb-2 text-gray-300">Weight
+                            (kg)</label>
+                        <input type="number" id="input-weight" value="75" class="w-full input-style" min="40" required>
+                    </div>
+                    <div>
+                        <label for="input-height" class="block text-sm font-medium mb-2 text-gray-300">Height
+                            (cm)</label>
+                        <input type="number" id="input-height" value="178" class="w-full input-style" min="100"
+                            required>
+                    </div>
+                    <div>
+                        <label for="input-goal" class="block text-sm font-medium mb-2 text-gray-300">Body Goal</label>
+                        <select id="input-goal" class="w-full input-style" required>
+                            <option value="lose-weight">Lose Weight (Deficit)</option>
+                            <option value="gain-muscle">Gain Muscle (Bulk)</option>
+                            <option value="maintain" selected>Maintain Weight</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="input-region"
+                            class="block text-sm font-medium mb-2 text-gray-300">Region/Cuisine</label>
+                        <select id="input-region" class="w-full input-style" required>
+                            <option value="general">General (Western Diet)</option>
+                            <option value="indian">Indian (Regional)</option>
+                            <option value="mediterranean">Mediterranean</option>
+                            <option value="japanese">Japanese</option>
+                            <option value="mexican">Mexican</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="input-meals" class="block text-sm font-medium mb-2 text-gray-300">Meals Per
+                            Day</label>
+                        <select id="input-meals" class="w-full input-style" required>
+                            <option value="3">3 Meals</option>
+                            <option value="4" selected>4 Meals</option>
+                            <option value="5">5 Meals</option>
+                            <option value="6">6 Meals</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="input-activity" class="block text-sm font-medium mb-2 text-gray-300">Activity
+                            Level</label>
+                        <select id="input-activity" class="w-full input-style" required>
+                            <option value="sedentary">Sedentary (Little/No Exercise)</option>
+                            <option value="light">Light (1-3 days/week)</option>
+                            <option value="moderate" selected>Moderate (3-5 days/week)</option>
+                            <option value="active">Active (6-7 days/week)</option>
+                            <option value="very-active">Very Active (Athlete)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="input-water" class="block text-sm font-medium mb-2 text-gray-300">Water Intake
+                            (L/day)</label>
+                        <input type="number" id="input-water" value="2.5" class="w-full input-style" min="1" max="10"
+                            step="0.1" required>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label for="input-allergies" class="block text-sm font-medium mb-2 text-gray-300">Food
+                            Allergies/Intolerances</label>
+                        <input type="text" id="input-allergies" class="w-full input-style"
+                            placeholder="e.g., nuts, dairy, gluten">
+                    </div>
+                </div>
+                <button id="generate-plan-btn"
+                    class="mt-8 w-full py-3 bg-primary-green text-dark-background font-bold rounded-xl shadow-lg shadow-primary-green/20 hover:bg-primary-green/80 transition duration-200 flex items-center justify-center disabled:opacity-50">
+                    <i data-lucide="zap" class="icon w-5 h-5 mr-2"></i>
+                    Generate AI Meal Plan (7 Days)
+                </button>
+            </div>
+
+            <!-- 2. AI Plan Display Section -->
+            <div class="mb-12">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-bold flex items-center"><i data-lucide="clipboard-list"
+                            class="icon w-6 h-6 mr-2 text-primary-green"></i> Generated Plan</h2>
+                    <div class="space-x-3">
+                        <button id="edit-plan-btn"
+                            class="py-2 px-4 bg-gray-600 rounded-lg font-semibold hover:bg-gray-700 transition duration-200 hidden">
+                            <i data-lucide="pencil" class="icon w-4 h-4 inline mr-1"></i> Edit Plan
+                        </button>
+                        <button id="save-plan-btn"
+                            class="py-2 px-4 bg-blue-600 rounded-lg font-semibold hover:bg-blue-700 transition duration-200 hidden">
+                            <i data-lucide="bookmark" class="icon w-4 h-4 inline mr-1"></i> Save Plan
+                        </button>
+                    </div>
+                </div>
+
+                <div id="plan-loading" class="text-center py-12 hidden">
+                    <i data-lucide="loader-circle"
+                        class="icon w-8 h-8 animate-spin primary-green-text mx-auto mb-3"></i>
+                    <p class="text-gray-400">Generating personalized plan... this may take a moment.</p>
+                </div>
+
+                <div id="generated-plan-output" contenteditable="false"
+                    class="bg-secondary-dark p-4 rounded-xl shadow-lg border-2 border-dashed border-border-color min-h-[200px] text-gray-400 transition-all duration-300 overflow-x-auto">
+                    Your personalized 7-day nutrition plan will appear here after generation. Please fill in your weight
+                    and height to start the generator.
+                </div>
+                <p id="plan-message" class="text-sm mt-3 text-primary-green hidden"></p>
+            </div>
+
+            <!-- 3. Saved Plans Section -->
+            <div class="mt-12">
+                <h2 class="text-2xl font-bold mb-4 flex items-center"><i data-lucide="archive"
+                        class="icon w-6 h-6 mr-2 text-primary-green"></i> Saved Plans</h2>
+                <div id="saved-plans-container" class="space-y-4">
+                    <p class="text-gray-400">No plans saved yet.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot Button -->
+    <button id="chat-button"
+        class="p-4 rounded-full bg-primary-green text-dark-background font-bold hover:bg-primary-green/80 transition duration-300 flex items-center justify-center">
+        <i data-lucide="message-square-text" class="icon w-6 h-6"></i>
+    </button>
+
+    <!-- Chatbot Interface Panel -->
+    <div id="chatbot-container" class="bg-secondary-dark border-l border-border-color flex flex-col shadow-2xl">
+        <div class="p-4 border-b border-border-color flex justify-between items-center">
+            <h3 class="text-lg font-semibold primary-green-text flex items-center"><i data-lucide="message-circle"
+                    class="icon w-5 h-5 mr-2"></i> Nutrition Coach</h3>
+            <button id="close-chat-btn" class="text-gray-400 hover:text-white transition">
+                <i data-lucide="x" class="icon w-5 h-5"></i>
+            </button>
+        </div>
+        <div id="chat-window" class="flex-grow p-4 overflow-y-auto space-y-4 text-sm"
+            style="max-height: calc(100vh - 120px);">
+            <!-- Chat messages will be appended here -->
+            <div class="flex justify-start">
+                <div
+                    class="bg-primary-green/20 text-white p-3 rounded-xl rounded-bl-sm max-w-[85%] border border-primary-green/30">
+                    Hello! I'm your AI Nutrition Coach.Ask me a
+                    question, or say 'details' for more info!
+                </div>
+            </div>
+        </div>
+        <div class="p-4 border-t border-border-color flex items-center">
+            <input type="text" id="chat-input" placeholder="Ask a simple question..." class="flex-grow input-style mr-3"
+                autocomplete="off">
+            <button id="send-chat-btn"
+                class="p-2 bg-primary-green rounded-lg text-dark-background hover:bg-primary-green/80 transition disabled:opacity-50">
+                <i data-lucide="send" class="icon w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        lucide.createIcons();
+
+        // --- API Configuration - IMPORTANT: Replace with your actual API key ---
+        const API_KEY = "AIzaSyBdiDY6nULb-P8rUwWCLU3m7wIv53xPW3U"; // Replace this with your actual API key
+        const getApiUrl = (apiKey) => `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+        // --------------------------------------------------------
+
+        const PLAN_OUTPUT = document.getElementById('generated-plan-output');
+        const PLAN_LOADING = document.getElementById('plan-loading');
+        const GENERATE_PLAN_BTN = document.getElementById('generate-plan-btn');
+        const SAVE_PLAN_BTN = document.getElementById('save-plan-btn');
+        const EDIT_PLAN_BTN = document.getElementById('edit-plan-btn');
+        const SAVED_PLANS_CONTAINER = document.getElementById('saved-plans-container');
+        const CHAT_WINDOW = document.getElementById('chat-window');
+        const CHAT_INPUT = document.getElementById('chat-input');
+        const CHAT_CONTAINER = document.getElementById('chatbot-container');
+        const MAIN_CONTENT = document.getElementById('main-content');
+        const USER_NAME_DISPLAY = document.getElementById('user-name-display');
+        const QUOTE_ELEMENT = document.getElementById('motivational-quote');
+        const NEXT_QUOTE_BTN = document.getElementById('next-quote-btn');
+        const PROFILE_IMAGE = document.getElementById('profile-image');
+        const INITIALS_PLACEHOLDER = document.getElementById('initials-placeholder');
+        const CONFIG_INPUTS = document.querySelectorAll('#input-weight, #input-height, #input-goal, #input-region, #input-meals, #input-activity, #input-allergies, #input-water');
+
+        let isEditingPlan = false;
+        let chatHistory = [];
+        let quoteInterval;
+        const QUOTES = [
+            "Your body can stand almost anything. It's your mind that you have to convince.",
+            "The journey of a thousand miles begins with a single step towards a healthier plate.",
+            "Today's actions are tomorrow's results. Fuel your future well.",
+            "Consistency is more important than perfection in your nutrition plan.",
+            "Don't wait for a special occasion to treat yourself well. Today is the day.",
+            "Eat for the body you want, not for the body you have.",
+            "Small, consistent changes lead to lasting results in your health journey.",
+            "Your diet is a bank account. Good food choices are good investments.",
+            "The only bad workout is the one that didn't happen. The only bad meal is the one that doesn't nourish you.",
+            "Take care of your body. It's the only place you have to live."
+        ];
+
+        // --- Core API Helper Function with Backoff ---
+        async function fetchWithBackoff(url, options, maxRetries = 5) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.status !== 429 && response.ok) {
+                        return response;
+                    }
+                    if (response.status === 429 && i < maxRetries - 1) {
+                        const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        continue;
+                    }
+                    if (response.status === 400) {
+                        const errorBody = await response.text();
+                        console.error("400 Bad Request Error Body:", errorBody);
+                        throw new Error(`API request failed with status 400: Bad Request. See console for API error details.`);
+                    }
+
+                    throw new Error(`API request failed with status ${response.status}: ${response.statusText}`);
+                } catch (error) {
+                    if (i === maxRetries - 1) throw error;
+                    const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+
+        // --- Motivational Quote Logic ---
+        function loadQuote() {
+            let quoteIndex = parseInt(localStorage.getItem('currentQuoteIndex') || '0', 10);
+            if (quoteIndex >= QUOTES.length) quoteIndex = 0;
+            QUOTE_ELEMENT.textContent = `"${QUOTES[quoteIndex]}"`;
+        }
+
+        function cycleQuote() {
+            let quoteIndex = parseInt(localStorage.getItem('currentQuoteIndex') || '0', 10);
+            quoteIndex = (quoteIndex + 1) % QUOTES.length;
+            localStorage.setItem('currentQuoteIndex', quoteIndex);
+            loadQuote();
+        }
+
+        function startAutoQuoteCycle() {
+            // Clear any existing interval
+            if (quoteInterval) clearInterval(quoteInterval);
+
+            // Set new interval to cycle quotes every 10 seconds
+            quoteInterval = setInterval(cycleQuote, 10000);
+        }
+
+        // --- User Data and Validation ---
+        function loadUserData() {
+            // Load profile data from localStorage
+            const profileDetails = JSON.parse(localStorage.getItem('profileDetails')) || {};
+            const userMetrics = JSON.parse(localStorage.getItem('userMetrics')) || {};
+            const profilePicture = localStorage.getItem('profilePicture') || '';
+
+            // Update user display
+            if (profileDetails.name) {
+                USER_NAME_DISPLAY.textContent = profileDetails.name;
+                // Update initials
+                const initials = getInitials(profileDetails.name);
+                INITIALS_PLACEHOLDER.textContent = initials;
+            }
+
+            // Update profile picture
+            if (profilePicture) {
+                PROFILE_IMAGE.src = profilePicture;
+                PROFILE_IMAGE.classList.remove('hidden');
+                INITIALS_PLACEHOLDER.classList.add('hidden');
+            } else {
+                PROFILE_IMAGE.classList.add('hidden');
+                INITIALS_PLACEHOLDER.classList.remove('hidden');
+            }
+
+            // Update configuration fields with profile data
+            if (userMetrics.heightCm) document.getElementById('input-height').value = userMetrics.heightCm;
+            if (userMetrics.weightKg) document.getElementById('input-weight').value = userMetrics.weightKg;
+            if (userMetrics.goalBodyType) {
+                const goalSelect = document.getElementById('input-goal');
+                const goalValue = userMetrics.goalBodyType.toLowerCase().replace(' ', '-');
+                for (let option of goalSelect.options) {
+                    if (option.value === goalValue) {
+                        option.selected = true;
+                        break;
+                    }
+                }
+            }
+
+            // Update water intake based on profile data
+            updateWaterIntake();
+        }
+
+        function getInitials(fullName) {
+            if (!fullName) return 'U';
+            const parts = fullName.split(' ').filter(p => p.length > 0);
+            if (parts.length === 0) return 'U';
+            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+            return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+        }
+
+        function updateWaterIntake() {
+            const profileDetails = JSON.parse(localStorage.getItem('profileDetails')) || {};
+            const userMetrics = JSON.parse(localStorage.getItem('userMetrics')) || {};
+
+            // Calculate water intake based on profile data
+            const weight = userMetrics.weightKg || 75;
+            const activity = document.getElementById('input-activity').value;
+
+            // Base water calculation (ml per kg of body weight)
+            let baseWater = weight * 30; // 30ml per kg
+
+            // Adjust based on activity level
+            switch (activity) {
+                case 'sedentary': baseWater *= 1.0; break;
+                case 'light': baseWater *= 1.1; break;
+                case 'moderate': baseWater *= 1.2; break;
+                case 'active': baseWater *= 1.3; break;
+                case 'very-active': baseWater *= 1.4; break;
+            }
+
+            // Convert to liters and round to 1 decimal
+            const waterLiters = (baseWater / 1000).toFixed(1);
+
+            // Update the water input field
+            document.getElementById('input-water').value = waterLiters;
+        }
+
+        function validateInputs() {
+            const weight = document.getElementById('input-weight').value;
+            const height = document.getElementById('input-height').value;
+
+            const isValid = weight > 0 && height > 0;
+            GENERATE_PLAN_BTN.disabled = !isValid;
+
+            return isValid;
+        }
+
+        // --- Nutrition Plan Generation ---
+        function getPlanPrompt() {
+            const weight = document.getElementById('input-weight').value;
+            const height = document.getElementById('input-height').value;
+            const goal = document.getElementById('input-goal').value;
+            const region = document.getElementById('input-region').value;
+            const meals = document.getElementById('input-meals').value;
+            const activity = document.getElementById('input-activity').value;
+            const water = document.getElementById('input-water').value;
+            const allergies = document.getElementById('input-allergies').value;
+            const userName = USER_NAME_DISPLAY.textContent;
+
+            let mealTypes = [];
+            switch (meals) {
+                case '3': mealTypes = ['Breakfast', 'Lunch', 'Dinner']; break;
+                case '4': mealTypes = ['Breakfast', 'Lunch', 'Snack', 'Dinner']; break;
+                case '5': mealTypes = ['Breakfast', 'Morning Snack', 'Lunch', 'Afternoon Snack', 'Dinner']; break;
+                case '6': mealTypes = ['Breakfast', 'Morning Snack', 'Lunch', 'Afternoon Snack', 'Dinner', 'Evening Snack']; break;
+                default: mealTypes = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
+            }
+
+            return `Create a COMPLETE 7-day nutrition plan for ${userName} with the following specifications:
+            
+USER DETAILS:
+- Weight: ${weight} kg
+- Height: ${height} cm
+- Goal: ${goal.replace(/-/g, ' ')}
+- Preferred Cuisine: ${region}
+- Activity Level: ${activity}
+- Recommended Water Intake: ${water} L/day
+- Meals per day: ${meals} (${mealTypes.join(', ')})
+${allergies ? `- Food Allergies/Intolerances: ${allergies}` : ''}
+
+REQUIREMENTS:
+1. Generate exactly 7 days (Day 1 to Day 7)
+2. Each day must include these ${meals} meals: ${mealTypes.join(', ')}
+3. Format as a clean HTML table with proper structure
+4. Include specific food items with quantities in metric units
+5. Provide calorie estimates for each meal
+6. Include daily total calories and macronutrients (protein, carbs, fat)
+7. Make meals culturally appropriate for ${region} cuisine
+8. Ensure variety across the 7 days (don't repeat same meals daily)
+9. Include water intake recommendations in the plan
+${allergies ? `10. AVOID any foods containing: ${allergies}` : ''}
+
+OUTPUT FORMAT:
+Return ONLY valid HTML table code with the following structure:
+- Table with columns: Day, Meal Type, Food Description, Calories
+- Use proper table headers and structure
+- Highlight day headers
+- Include daily totals row after each day's meals
+- Include water intake recommendations`;
+        }
+
+        async function generatePlan() {
+            if (!validateInputs()) return;
+
+            PLAN_OUTPUT.innerHTML = '';
+            PLAN_OUTPUT.textContent = 'Generating...';
+            PLAN_OUTPUT.classList.remove('border-primary-green');
+            PLAN_OUTPUT.classList.add('border-border-color');
+            PLAN_LOADING.classList.remove('hidden');
+            SAVE_PLAN_BTN.classList.add('hidden');
+            EDIT_PLAN_BTN.classList.add('hidden');
+            document.getElementById('plan-message').classList.add('hidden');
+            document.getElementById('plan-message').classList.remove('text-red-400');
+            document.getElementById('plan-message').classList.add('text-primary-green');
+
+            const generateUrl = getApiUrl(API_KEY);
+
+            const userQuery = getPlanPrompt();
+
+            const systemPrompt = `You are a professional nutritionist. Generate detailed 7-day meal plans in clean HTML table format. Always include exactly 7 days with the specified number of meals per day. Provide specific food items with quantities and calorie estimates. Format the output as a proper HTML table with clear structure.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                generationConfig: {
+                    temperature: 0.7,
+                    maxOutputTokens: 4096,
+                },
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+            };
+
+            try {
+                const response = await fetchWithBackoff(generateUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const aiText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (!aiText) {
+                    throw new Error("AI failed to generate content. The response was empty or malformed.");
+                }
+
+                // Render the plan
+                renderPlan(aiText);
+
+                PLAN_OUTPUT.classList.remove('border-border-color');
+                PLAN_OUTPUT.classList.add('border-primary-green');
+                SAVE_PLAN_BTN.classList.remove('hidden');
+                EDIT_PLAN_BTN.classList.remove('hidden');
+
+                document.getElementById('plan-message').textContent = `7-day plan generated successfully for ${USER_NAME_DISPLAY.textContent}!`;
+                document.getElementById('plan-message').classList.remove('hidden');
+
+            } catch (error) {
+                PLAN_OUTPUT.innerHTML = `<p class="text-red-400">Error generating plan: ${error.message}. Please check your API key and try again.</p>`;
+                console.error("Plan Generation Error:", error);
+                document.getElementById('plan-message').textContent = 'Generation failed. Check console for details.';
+                document.getElementById('plan-message').classList.remove('hidden');
+                document.getElementById('plan-message').classList.remove('text-primary-green');
+                document.getElementById('plan-message').classList.add('text-red-400');
+            } finally {
+                PLAN_LOADING.classList.add('hidden');
+                togglePlanEditMode(false);
+            }
+        }
+
+        function renderPlan(planHtml) {
+            // Clean and sanitize the HTML
+            let cleanHtml = planHtml.replace(/```html|```/g, '').trim();
+
+            // Ensure it's proper table structure
+            if (!cleanHtml.includes('<table')) {
+                // If AI didn't provide proper table, create one from the text
+                cleanHtml = `<div class="text-red-400">The AI did not generate a proper table format. Showing raw response:</div>
+                           <div class="mt-4 p-4 bg-dark-background rounded-lg whitespace-pre-wrap">${cleanHtml}</div>`;
+            }
+
+            PLAN_OUTPUT.innerHTML = cleanHtml;
+
+            // Add our custom CSS classes to the generated table
+            const tables = PLAN_OUTPUT.getElementsByTagName('table');
+            for (let table of tables) {
+                table.className = 'meal-table';
+
+                // Add header styling
+                const headers = table.getElementsByTagName('th');
+                for (let header of headers) {
+                    if (header.textContent.toLowerCase().includes('day')) {
+                        header.className = 'day-header';
+                    }
+                }
+
+                // Add meal type styling
+                const cells = table.getElementsByTagName('td');
+                for (let cell of cells) {
+                    const cellText = cell.textContent.toLowerCase();
+                    if (cellText.includes('breakfast') || cellText.includes('lunch') ||
+                        cellText.includes('snack') || cellText.includes('dinner') ||
+                        cellText.includes('morning') || cellText.includes('afternoon') ||
+                        cellText.includes('evening')) {
+                        cell.className = 'meal-type';
+                    }
+                }
+            }
+        }
+
+        // --- Plan Saving/Editing ---
+
+        function togglePlanEditMode(enable) {
+            isEditingPlan = enable;
+            PLAN_OUTPUT.contentEditable = enable;
+            PLAN_OUTPUT.classList.toggle('border-dashed', !enable);
+            PLAN_OUTPUT.classList.toggle('border-primary-green', enable);
+            PLAN_OUTPUT.classList.toggle('cursor-text', enable);
+
+            EDIT_PLAN_BTN.classList.toggle('hidden', enable);
+            SAVE_PLAN_BTN.classList.toggle('hidden', !enable);
+
+            document.getElementById('plan-message').textContent = enable ?
+                "You can now directly edit the plan. Click 'Save Plan' when finished." :
+                "Plan is in view-only mode.";
+            document.getElementById('plan-message').classList.remove('hidden');
+        }
+
+        function saveCurrentPlan() {
+            const currentPlanHTML = PLAN_OUTPUT.innerHTML;
+            if (!currentPlanHTML || currentPlanHTML.includes('Error') || currentPlanHTML.includes('Your personalized 7-day nutrition plan will appear here')) {
+                document.getElementById('plan-message').textContent = "Cannot save an empty or error-filled plan.";
+                document.getElementById('plan-message').classList.remove('hidden');
+                return;
+            }
+
+            const planId = Date.now().toString();
+            const planDetails = {
+                id: planId,
+                date: new Date().toISOString(),
+                htmlContent: currentPlanHTML,
+                config: {
+                    weight: document.getElementById('input-weight').value,
+                    height: document.getElementById('input-height').value,
+                    goal: document.getElementById('input-goal').value,
+                    region: document.getElementById('input-region').value,
+                    meals: document.getElementById('input-meals').value,
+                    activity: document.getElementById('input-activity').value,
+                    water: document.getElementById('input-water').value,
+                    allergies: document.getElementById('input-allergies').value
+                }
+            };
+
+            let savedPlans = JSON.parse(localStorage.getItem('nutritionPlans')) || [];
+            savedPlans.unshift(planDetails);
+            localStorage.setItem('nutritionPlans', JSON.stringify(savedPlans));
+
+            loadSavedPlans();
+
+            document.getElementById('plan-message').textContent = `Plan successfully saved!`;
+            togglePlanEditMode(false);
+        }
+
+        function loadSavedPlans() {
+            const savedPlans = JSON.parse(localStorage.getItem('nutritionPlans')) || [];
+            SAVED_PLANS_CONTAINER.innerHTML = '';
+
+            if (savedPlans.length === 0) {
+                SAVED_PLANS_CONTAINER.innerHTML = '<p class="text-gray-400">No plans saved yet.</p>';
+                return;
+            }
+
+            savedPlans.forEach(plan => {
+                const planDiv = document.createElement('div');
+                planDiv.id = `saved-plan-ui-${plan.id}`;
+                planDiv.className = 'bg-secondary-dark p-4 rounded-xl shadow-md border border-border-color';
+
+                const config = plan.config || {};
+                let configText = `Weight: ${config.weight || 'N/A'}kg, Goal: ${config.goal ? config.goal.toUpperCase() : 'N/A'}, Region: ${config.region ? config.region.toUpperCase() : 'N/A'}`;
+
+                planDiv.innerHTML = `
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-3 border-b pb-2 border-border-color/50">
+                        <h4 class="text-lg font-bold primary-green-text">Plan from ${new Date(plan.date).toLocaleDateString()}</h4>
+                        <span class="text-sm font-normal text-gray-500">${configText}</span>
+                    </div>
+                    <div class="mt-3 p-3 bg-dark-background rounded-lg overflow-x-auto text-sm text-gray-300 max-h-48 overflow-y-auto hidden md:block">
+                        ${plan.htmlContent}
+                    </div>
+                    <div class="mt-3 flex space-x-2">
+                        <button onclick="loadSavedPlanToEditor('${plan.id}')" class="py-1 px-3 bg-blue-600 rounded-lg text-white text-sm hover:bg-blue-700 transition">
+                            <i data-lucide="eye" class="icon w-4 h-4 inline mr-1"></i> View
+                        </button>
+                        <button onclick="deleteSavedPlan('${plan.id}')" class="py-1 px-3 bg-red-600 rounded-lg text-white text-sm hover:bg-red-700 transition">
+                            <i data-lucide="trash" class="icon w-4 h-4 inline mr-1"></i> Delete
+                        </button>
+                    </div>
+                `;
+                SAVED_PLANS_CONTAINER.appendChild(planDiv);
+            });
+            lucide.createIcons();
+        }
+
+        function loadSavedPlanToEditor(planId) {
+            const savedPlans = JSON.parse(localStorage.getItem('nutritionPlans')) || [];
+            const plan = savedPlans.find(p => p.id === planId);
+
+            if (plan) {
+                PLAN_OUTPUT.innerHTML = plan.htmlContent;
+                document.getElementById('plan-message').textContent = `Loaded saved plan from ${new Date(plan.date).toLocaleDateString()}`;
+                document.getElementById('plan-message').classList.remove('hidden');
+
+                // Apply styling to the loaded table
+                const tables = PLAN_OUTPUT.getElementsByTagName('table');
+                for (let table of tables) {
+                    table.className = 'meal-table';
+                }
+            }
+        }
+
+        function deleteSavedPlan(planId) {
+            let savedPlans = JSON.parse(localStorage.getItem('nutritionPlans')) || [];
+            savedPlans = savedPlans.filter(plan => plan.id !== planId);
+            localStorage.setItem('nutritionPlans', JSON.stringify(savedPlans));
+            loadSavedPlans();
+            document.getElementById('plan-message').textContent = `Plan deleted successfully.`;
+            document.getElementById('plan-message').classList.remove('hidden');
+        }
+
+        // --- Chatbot Logic ---
+
+        function appendMessage(sender, text, isError = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+
+            const content = document.createElement('div');
+            content.className = `p-3 rounded-xl max-w-[85%] shadow-md ${sender === 'user' ? 'bg-primary-green text-dark-background rounded-br-sm' :
+                    (isError ? 'bg-red-600/20 text-red-400 rounded-bl-sm border border-red-600/50' : 'bg-primary-green/20 text-white rounded-bl-sm border border-primary-green/30')
+                }`;
+            content.textContent = text;
+            messageDiv.appendChild(content);
+            CHAT_WINDOW.appendChild(messageDiv);
+            CHAT_WINDOW.scrollTop = CHAT_WINDOW.scrollHeight;
+        }
+
+        async function sendChatMessage() {
+            const userText = CHAT_INPUT.value.trim();
+            if (!userText) {
+                appendMessage('ai', 'Your question cannot be empty.', true);
+                return;
+            }
+
+            appendMessage('user', userText);
+            CHAT_INPUT.value = '';
+            CHAT_INPUT.disabled = true;
+            document.getElementById('send-chat-btn').disabled = true;
+
+            chatHistory.push({ role: "user", parts: [{ text: userText }] });
+
+            const systemPrompt = `You are a friendly, knowledgeable, and **extremely concise** AI Nutrition Coach. Your default response must be **one to two short sentences only** that directly answer the question. Only if the user explicitly asks for 'details', 'more information', 'how-to', or 'explain' should you provide a longer, detailed response. Do not apologize for brevity.`;
+
+            const payload = {
+                contents: chatHistory,
+                generationConfig: {
+                    temperature: 0.7,
+                    maxOutputTokens: 500,
+                },
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            const generateUrl = getApiUrl(API_KEY);
+
+            try {
+                const response = await fetchWithBackoff(generateUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const aiText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (aiText) {
+                    appendMessage('ai', aiText);
+                    chatHistory.push({ role: "model", parts: [{ text: aiText }] });
+                } else {
+                    appendMessage('ai', 'Sorry, I couldn\'t process that request right now. Try rephrasing your question.', true);
+                    chatHistory.pop();
+                }
+            } catch (error) {
+                appendMessage('ai', 'Connection error: Could not reach the server. Please verify your API key is correct.', true);
+                console.error("Chat API Error:", error);
+                chatHistory.pop();
+            } finally {
+                CHAT_INPUT.disabled = false;
+                document.getElementById('send-chat-btn').disabled = false;
+                CHAT_INPUT.focus();
+            }
+        }
+
+        // --- Initialization and Event Listeners ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUserData();
+            loadQuote();
+            startAutoQuoteCycle();
+            loadSavedPlans();
+            validateInputs();
+
+            NEXT_QUOTE_BTN.addEventListener('click', cycleQuote);
+
+            CONFIG_INPUTS.forEach(input => input.addEventListener('input', validateInputs));
+
+            // Update water intake when activity level changes
+            document.getElementById('input-activity').addEventListener('change', updateWaterIntake);
+
+            GENERATE_PLAN_BTN.addEventListener('click', generatePlan);
+
+            SAVE_PLAN_BTN.addEventListener('click', saveCurrentPlan);
+            EDIT_PLAN_BTN.addEventListener('click', () => togglePlanEditMode(true));
+
+            document.getElementById('chat-button').addEventListener('click', () => {
+                CHAT_CONTAINER.classList.add('open');
+                MAIN_CONTENT.classList.add('lg:mr-[340px]');
+                document.getElementById('chat-button').classList.add('hidden');
+                CHAT_INPUT.focus();
+            });
+            document.getElementById('close-chat-btn').addEventListener('click', () => {
+                CHAT_CONTAINER.classList.remove('open');
+                MAIN_CONTENT.classList.remove('lg:mr-[340px]');
+                document.getElementById('chat-button').classList.remove('hidden');
+            });
+
+            document.getElementById('send-chat-btn').addEventListener('click', sendChatMessage);
+            CHAT_INPUT.addEventListener('input', () => {
+                document.getElementById('send-chat-btn').disabled = CHAT_INPUT.value.trim().length === 0;
+            });
+            CHAT_INPUT.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && !document.getElementById('send-chat-btn').disabled) sendChatMessage();
+            });
+
+            togglePlanEditMode(false);
+        });
+    </script>
+</body>
+
+</html>
